@@ -41,21 +41,23 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
       return matchesSearch && matchesRegion;
     }).toList();
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final bool isTablet = screenWidth >= 600 && screenWidth <= 1024;
+    final double hPad = isDesktop ? 40.0 : 20.0;
+
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: widget.targetTrip != null 
+        leading: widget.targetTrip != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.deepForest, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
-        title: Text(
-          'Discover Cities',
-          style: AppStyles.titleSerif(fontSize: 22),
-        ),
+        title: Text('Discover Cities', style: AppStyles.titleSerif(fontSize: 22)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -64,16 +66,14 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
           children: [
             // Search Input Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 10.0),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 height: 48,
                 decoration: BoxDecoration(
                   color: AppColors.softWhite,
                   borderRadius: AppStyles.radiusMd,
-                  border: Border.all(
-                    color: AppColors.softSage.withOpacity(0.5),
-                  ),
+                  border: Border.all(color: AppColors.softSage.withOpacity(0.5)),
                   boxShadow: AppStyles.shadowSoft,
                 ),
                 child: Row(
@@ -85,10 +85,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                         onChanged: (val) => setState(() => _searchQuery = val),
                         decoration: InputDecoration(
                           hintText: 'Search city or country...',
-                          hintStyle: AppStyles.bodySans(
-                            color: AppColors.mutedGray.withOpacity(0.6),
-                            fontSize: 14,
-                          ),
+                          hintStyle: AppStyles.bodySans(color: AppColors.mutedGray.withOpacity(0.6), fontSize: 14),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -100,11 +97,11 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               ),
             ),
 
-            // Region Filter Chips List
+            // Region Filter Chips
             SizedBox(
               height: 40,
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: EdgeInsets.symmetric(horizontal: hPad),
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 itemCount: _regions.length,
@@ -120,18 +117,12 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                       decoration: BoxDecoration(
                         color: isSelected ? AppColors.sageGreen : AppColors.softWhite,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected ? Colors.transparent : AppColors.softSage,
-                        ),
+                        border: Border.all(color: isSelected ? Colors.transparent : AppColors.softSage),
                         boxShadow: isSelected ? AppStyles.shadowSoft : null,
                       ),
                       child: Text(
                         reg,
-                        style: AppStyles.bodySans(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? AppColors.softWhite : AppColors.mutedGray,
-                        ),
+                        style: AppStyles.bodySans(fontSize: 12, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: isSelected ? AppColors.softWhite : AppColors.mutedGray),
                       ),
                     ),
                   );
@@ -140,22 +131,35 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Results Grid
+            // Results
             Expanded(
               child: filteredCities.isEmpty
                   ? _buildEmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: filteredCities.length,
-                      itemBuilder: (context, index) {
-                        final city = filteredCities[index];
-                        return CityCard(
-                          cityData: city,
-                          onAddTap: () => _onAddCityToTrip(city),
-                        );
-                      },
-                    ),
+                  : (isDesktop || isTablet)
+                      ? GridView.builder(
+                          padding: EdgeInsets.only(left: hPad, right: hPad, bottom: isDesktop ? 40.0 : 100.0),
+                          physics: const BouncingScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: isDesktop ? 3 : 2,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: isDesktop ? 1.35 : 1.15,
+                ),
+                          itemCount: filteredCities.length,
+                          itemBuilder: (context, index) {
+                            final city = filteredCities[index];
+                            return CityCard(cityData: city, onAddTap: () => _onAddCityToTrip(city));
+                          },
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 100.0),
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: filteredCities.length,
+                          itemBuilder: (context, index) {
+                            final city = filteredCities[index];
+                            return CityCard(cityData: city, onAddTap: () => _onAddCityToTrip(city));
+                          },
+                        ),
             ),
           ],
         ),

@@ -7,6 +7,7 @@ import '../constants/styles.dart';
 import '../widgets/timeline_item_widget.dart';
 import 'city_search_screen.dart';
 import 'activity_search_screen.dart';
+import 'hotel_search_screen.dart';
 
 class ItineraryBuilderScreen extends StatefulWidget {
   final String tripId;
@@ -172,6 +173,34 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
     );
   }
 
+  void _addHotel(Stop stop) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => HotelSearchScreen(
+          tripId: widget.tripId,
+          stopId: stop.id,
+          cityName: stop.cityName,
+        ),
+      ),
+    );
+  }
+
+  void _deleteHotel(Stop stop) {
+    final updatedStop = stop.copyWith(hotel: null);
+    _storageService.updateStopInTrip(widget.tripId, updatedStop);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Hotel reservation removed.',
+          style: AppStyles.bodySans(color: AppColors.softWhite),
+        ),
+        backgroundColor: AppColors.terracotta,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+      ),
+    );
+  }
+
   String _formatDate(DateTime date) {
     final months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -182,7 +211,6 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Find active trip reactively
     final trip = _storageService.trips.firstWhere(
       (t) => t.id == widget.tripId,
       orElse: () => Trip(
@@ -211,7 +239,7 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
                 Text('Journey Not Found', style: AppStyles.titleSerif(fontSize: 22)),
                 const SizedBox(height: 8),
                 Text(
-                  'The requested journey details could not be found. It may have been removed.',
+                  'The requested journey details could not be found.',
                   style: AppStyles.bodySans(color: AppColors.mutedGray),
                   textAlign: TextAlign.center,
                 ),
@@ -235,6 +263,10 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
     final totalSpent = trip.totalSpentCalculated;
     final progress = trip.progressPercentage;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final double hPad = isDesktop ? 40.0 : 20.0;
+
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       appBar: AppBar(
@@ -244,141 +276,136 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.deepForest, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          'Itinerary Builder',
-          style: AppStyles.titleSerif(fontSize: 20),
-        ),
+        title: Text('Itinerary Builder', style: AppStyles.titleSerif(fontSize: 20)),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Overview Header Info Card
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.softWhite,
-                borderRadius: AppStyles.radiusLg,
-                border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
-                boxShadow: AppStyles.shadowSoft,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: Column(
+              children: [
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: hPad, vertical: 10),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.softWhite,
+                    borderRadius: AppStyles.radiusLg,
+                    border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
+                    boxShadow: AppStyles.shadowSoft,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              trip.name.toUpperCase(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  trip.name.toUpperCase(),
+                                  style: AppStyles.bodySans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.sageGreen,
+                                    letterSpacing: 1.0,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${trip.totalNights} Nights • ${trip.totalStopsCount} Stops',
+                                  style: AppStyles.titleSerif(fontSize: 18),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.deepForest,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '\$${totalSpent.toStringAsFixed(0)} / \$${trip.budget.toStringAsFixed(0)}',
                               style: AppStyles.bodySans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.sageGreen,
-                                letterSpacing: 1.0,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.softWhite,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${trip.totalNights} Nights • ${trip.totalStopsCount} Stops',
-                              style: AppStyles.titleSerif(fontSize: 18),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.deepForest,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '\$${totalSpent.toStringAsFixed(0)} / \$${trip.budget.toStringAsFixed(0)}',
-                          style: AppStyles.bodySans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.softWhite,
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 4,
+                          backgroundColor: AppColors.softSage.withOpacity(0.5),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            progress > 0.9 ? AppColors.warning : AppColors.sageGreen,
                           ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_formatDate(trip.startDate)}  –  ${_formatDate(trip.endDate)}',
+                        style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  
-                  // Progress indicator
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 4,
-                      backgroundColor: AppColors.softSage.withOpacity(0.5),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        progress > 0.9 ? AppColors.warning : AppColors.sageGreen,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  
-                  // Text Dates
-                  Text(
-                    '${_formatDate(trip.startDate)}  –  ${_formatDate(trip.endDate)}',
-                    style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray),
-                  ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: trip.stops.isEmpty
+                      ? _buildEmptyState()
+                      : Theme(
+                          data: Theme.of(context).copyWith(
+                            canvasColor: Colors.transparent,
+                          ),
+                          child: ReorderableListView.builder(
+                            padding: const EdgeInsets.only(bottom: 100),
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: trip.stops.length,
+                            itemBuilder: (context, index) {
+                              final stop = trip.stops[index];
+                              return ReorderableDelayedDragStartListener(
+                                key: ValueKey(stop.id),
+                                index: index,
+                                child: TimelineItemWidget(
+                                  stop: stop,
+                                  index: index,
+                                  isFirst: index == 0,
+                                  isLast: index == trip.stops.length - 1,
+                                  onEditStop: () => _editStopDates(stop),
+                                  onDeleteStop: () => _deleteStop(stop),
+                                  onAddActivity: () => _addActivity(stop),
+                                  onDeleteActivity: (actId) => _deleteActivity(stop.id, actId),
+                                  onAddHotel: () => _addHotel(stop),
+                                  onDeleteHotel: () => _deleteHotel(stop),
+                                  dragHandle: const Icon(
+                                    Icons.drag_indicator,
+                                    color: AppColors.softWhite,
+                                    size: 20,
+                                  ),
+                                ),
+                              );
+                            },
+                            onReorder: (oldIndex, newIndex) async {
+                              await _storageService.reorderStopsInTrip(widget.tripId, oldIndex, newIndex);
+                            },
+                          ),
+                        ),
+                ),
+              ],
             ),
-
-            // Itinerary stops timeline builder
-            Expanded(
-              child: trip.stops.isEmpty
-                  ? _buildEmptyState()
-                  : Theme(
-                      data: Theme.of(context).copyWith(
-                        canvasColor: Colors.transparent, // prevents card backgrounds during drag shadow
-                      ),
-                      child: ReorderableListView.builder(
-                        padding: const EdgeInsets.only(bottom: 100),
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: trip.stops.length,
-                        itemBuilder: (context, index) {
-                          final stop = trip.stops[index];
-                          return ReorderableDelayedDragStartListener(
-                            key: ValueKey(stop.id),
-                            index: index,
-                            child: TimelineItemWidget(
-                              stop: stop,
-                              index: index,
-                              isFirst: index == 0,
-                              isLast: index == trip.stops.length - 1,
-                              onEditStop: () => _editStopDates(stop),
-                              onDeleteStop: () => _deleteStop(stop),
-                              onAddActivity: () => _addActivity(stop),
-                              onDeleteActivity: (actId) => _deleteActivity(stop.id, actId),
-                              dragHandle: const Icon(
-                                Icons.drag_indicator,
-                                color: AppColors.softWhite,
-                                size: 20,
-                              ),
-                            ),
-                          );
-                        },
-                        onReorder: (oldIndex, newIndex) async {
-                          await _storageService.reorderStopsInTrip(widget.tripId, oldIndex, newIndex);
-                        },
-                      ),
-                    ),
-            ),
-          ],
+          ),
         ),
       ),
-      
-      // Floating button to add new stops
       floatingActionButton: trip.stops.isNotEmpty 
           ? FloatingActionButton.extended(
               onPressed: _addStop,
@@ -410,7 +437,7 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Add multi-city stops to begin visual construction of your itinerary dates and daily activities.',
+              'Add multi-city stops to begin visual construction of your itinerary.',
               style: AppStyles.bodySans(fontSize: 13, color: AppColors.mutedGray),
               textAlign: TextAlign.center,
             ),

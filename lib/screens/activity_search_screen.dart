@@ -44,6 +44,11 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
       return matchesSearch && matchesCategory;
     }).toList();
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final bool isTablet = screenWidth >= 600 && screenWidth <= 1024;
+    final double hPad = isDesktop ? 40.0 : 20.0;
+
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       appBar: AppBar(
@@ -65,21 +70,16 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
           children: [
             // Subtitle Context Header
             Padding(
-              padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 4.0),
+              padding: EdgeInsets.only(left: hPad, right: hPad, top: 4.0),
               child: Text(
                 'CURATE EXPERIENCES',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
+                style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.mutedGray, letterSpacing: 1.5),
               ),
             ),
             
             // Search Input Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 10.0),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 height: 48,
@@ -115,11 +115,10 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
               ),
             ),
 
-            // Category Filter Chips List
             SizedBox(
               height: 40,
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: EdgeInsets.symmetric(horizontal: hPad),
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 itemCount: _categories.length,
@@ -159,18 +158,31 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
             Expanded(
               child: filteredActivities.isEmpty
                   ? _buildEmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: filteredActivities.length,
-                      itemBuilder: (context, index) {
-                        final actData = filteredActivities[index];
-                        return ActivityCard(
-                          activityData: actData,
-                          onAddTap: () => _onAddActivity(actData),
-                        );
-                      },
-                    ),
+                  : (isDesktop || isTablet)
+                      ? GridView.builder(
+                          padding: EdgeInsets.only(left: hPad, right: hPad, bottom: isDesktop ? 40.0 : 100.0),
+                          physics: const BouncingScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 1.3,
+                          ),
+                          itemCount: filteredActivities.length,
+                          itemBuilder: (context, index) {
+                            final actData = filteredActivities[index];
+                            return ActivityCard(activityData: actData, onAddTap: () => _onAddActivity(actData));
+                          },
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.only(left: hPad, right: hPad, bottom: 100.0),
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: filteredActivities.length,
+                          itemBuilder: (context, index) {
+                            final actData = filteredActivities[index];
+                            return ActivityCard(activityData: actData, onAddTap: () => _onAddActivity(actData));
+                          },
+                        ),
             ),
           ],
         ),

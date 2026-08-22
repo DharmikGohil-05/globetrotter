@@ -52,18 +52,21 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
     return dates;
   }
 
-  // Helper to aggregate costs
   Map<String, double> _calculateCategoryCosts(Trip trip) {
     double stayTotal = 0;
     double transportTotal = 0;
     double activitiesTotal = 0;
     double mealsTotal = 0;
 
-    // Simulate base stay and transit costs per stop night/transition
     for (var stop in trip.stops) {
-      final nights = stop.endDate.difference(stop.startDate).inDays;
-      stayTotal += (nights > 0 ? nights : 1) * 150.0; // Lodging base: $150/night
-      transportTotal += 120.0; // Transit transition base fee: $120
+      final nights = stop.nights;
+      if (stop.hotel != null) {
+        stayTotal += nights * stop.hotel!.pricePerNight;
+      } else {
+        stayTotal += nights * 150.0; // Lodging base fallback
+      }
+      
+      transportTotal += 120.0; // Transit transition base fee
 
       for (var act in stop.activities) {
         final cost = act.cost;
@@ -88,7 +91,6 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
     };
   }
 
-  // Calculate daily costs for the bar chart
   List<double> _calculateDailyCosts(Trip trip, List<DateTime> dates) {
     final List<double> dailyCosts = List.filled(dates.length, 0.0);
 
@@ -96,7 +98,6 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
       final date = dates[i];
       double dayTotal = 0;
 
-      // 1. Find if stop is active on this day, add daily lodgings
       for (var stop in trip.stops) {
         final start = DateTime(stop.startDate.year, stop.startDate.month, stop.startDate.day);
         final end = DateTime(stop.endDate.year, stop.endDate.month, stop.endDate.day);
@@ -104,9 +105,13 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
         
         if ((cleanDate.isAfter(start) || cleanDate.isAtSameMomentAs(start)) &&
             (cleanDate.isBefore(end) || cleanDate.isAtSameMomentAs(end))) {
-          dayTotal += 150.0; // Lodging daily base allocation
           
-          // Allocate activities active on this day
+          if (stop.hotel != null) {
+            dayTotal += stop.hotel!.pricePerNight;
+          } else {
+            dayTotal += 150.0;
+          }
+          
           final stopDates = _getTripDates(stop.startDate, stop.endDate);
           final dayOffset = stopDates.indexWhere((d) => d.year == date.year && d.month == date.month && d.day == date.day);
           
@@ -127,7 +132,6 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Loading State
     if (_isLoading) {
       return const Scaffold(
         backgroundColor: AppColors.warmCream,
@@ -144,7 +148,6 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
       );
     }
 
-    // 2. Error State
     if (_errorMessage != null) {
       return Scaffold(
         backgroundColor: AppColors.warmCream,
@@ -200,7 +203,7 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
                 Text('Journey Not Found', style: AppStyles.titleSerif(fontSize: 22)),
                 const SizedBox(height: 8),
                 Text(
-                  'The requested journey details could not be found. It may have been removed.',
+                  'The requested journey details could not be found.',
                   style: AppStyles.bodySans(color: AppColors.mutedGray),
                   textAlign: TextAlign.center,
                 ),
@@ -221,7 +224,6 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
       );
     }
 
-    // 3. Empty State
     if (trip.stops.isEmpty) {
       return Scaffold(
         backgroundColor: AppColors.warmCream,
@@ -241,7 +243,7 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.pie_chart_outline_rounded, size: 64, color: AppColors.mutedGray.withOpacity(0.4)),
+                Icon(Icons.pie_chart_outline_rounded, size: 64, color: AppColors.mutedGray.withValues(alpha: 0.4)),
                 const SizedBox(height: 16),
                 Text('No financial records yet', style: AppStyles.titleSerif(fontSize: 20)),
                 const SizedBox(height: 8),
@@ -266,10 +268,7 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
     final double remaining = budget - totalEstimatedCost;
     final double avgPerDay = dates.isNotEmpty ? totalEstimatedCost / dates.length : 0.0;
     
-    // Limits
-    const double limitThreshold = 350.0; // limit per day before warnings trigger
-
-    // Over budget states
+    const double limitThreshold = 350.0;
     final bool isOverTripBudget = totalEstimatedCost > budget;
     final List<int> overBudgetDays = [];
     for (int i = 0; i < dailyCosts.length; i++) {
@@ -277,6 +276,10 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
         overBudgetDays.add(i + 1);
       }
     }
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final double hPad = isDesktop ? 40.0 : 20.0;
 
     return Scaffold(
       backgroundColor: AppColors.warmCream,
@@ -287,170 +290,97 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.deepForest, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          'Financial Overview',
-          style: AppStyles.titleSerif(fontSize: 20),
-        ),
+        title: Text('Financial Overview', style: AppStyles.titleSerif(fontSize: 20)),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Top Section: Total Cost Display
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.deepForest,
-                  borderRadius: AppStyles.radiusLg,
-                  boxShadow: AppStyles.shadowMedium,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TOTAL ESTIMATED COST',
-                      style: AppStyles.bodySans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.softSage,
-                        letterSpacing: 1.5,
-                      ),
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: isDesktop ? 20.0 : 10.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.deepForest,
+                      borderRadius: AppStyles.radiusLg,
+                      boxShadow: AppStyles.shadowMedium,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '\$${totalEstimatedCost.toStringAsFixed(0)}',
-                      style: AppStyles.titleSerif(
-                        fontSize: 36,
-                        color: AppColors.softWhite,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Budget Limits Bar
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Trip Budget: \$${budget.toStringAsFixed(0)}',
-                          style: AppStyles.bodySans(fontSize: 12, color: AppColors.softWhite.withOpacity(0.9)),
-                        ),
-                        Text(
-                          remaining >= 0
-                              ? 'Remaining: \$${remaining.toStringAsFixed(0)}'
-                              : 'Deficit: -\$${remaining.abs().toStringAsFixed(0)}',
+                          'TOTAL ESTIMATED COST',
                           style: AppStyles.bodySans(
-                            fontSize: 12,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: remaining >= 0 ? AppColors.softSage : AppColors.terracotta,
+                            color: AppColors.softSage,
+                            letterSpacing: 1.5,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    
-                    // Visual progress indicator
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: (totalEstimatedCost / budget).clamp(0.0, 1.0),
-                        minHeight: 6,
-                        backgroundColor: AppColors.softWhite.withOpacity(0.15),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isOverTripBudget ? AppColors.terracotta : AppColors.sageGreen,
+                        const SizedBox(height: 6),
+                        Text(
+                          '\$${totalEstimatedCost.toStringAsFixed(0)}',
+                          style: AppStyles.titleSerif(
+                            fontSize: 36,
+                            color: AppColors.softWhite,
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Over-Budget Alert Box
-              if (isOverTripBudget) _buildTripBudgetWarningBanner(),
-
-              // 2. Category Expense Breakdown & Donut Chart Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.softWhite,
-                  borderRadius: AppStyles.radiusLg,
-                  border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'EXPENSE CHANNELS',
-                      style: AppStyles.bodySans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.mutedGray,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Donut Chart Row
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 100,
-                          height: 100,
-                          child: CustomPaint(
-                            painter: BudgetChartPainter(
-                              categoryCosts: categoryCosts,
-                              colors: const [
-                                AppColors.sageGreen,  // Stay
-                                AppColors.terracotta,  // Transport
-                                AppColors.deepForest,  // Activities
-                                AppColors.dustyRose,   // Meals
-                              ],
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Trip Budget: \$${budget.toStringAsFixed(0)}',
+                              style: AppStyles.bodySans(fontSize: 12, color: AppColors.softWhite.withValues(alpha: 0.9)),
+                            ),
+                            Text(
+                              remaining >= 0
+                                  ? 'Remaining: \$${remaining.toStringAsFixed(0)}'
+                                  : 'Deficit: -\$${remaining.abs().toStringAsFixed(0)}',
+                              style: AppStyles.bodySans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: remaining >= 0 ? AppColors.softSage : AppColors.terracotta,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: (totalEstimatedCost / budget).clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor: AppColors.softWhite.withValues(alpha: 0.15),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isOverTripBudget ? AppColors.terracotta : AppColors.sageGreen,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 24),
-                        
-                        // Category Legend list
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildCategoryLegendItem('Stay', categoryCosts['Stay'] ?? 0, AppColors.sageGreen, totalEstimatedCost),
-                              _buildCategoryLegendItem('Transport', categoryCosts['Transport'] ?? 0, AppColors.terracotta, totalEstimatedCost),
-                              _buildCategoryLegendItem('Activities', categoryCosts['Activities'] ?? 0, AppColors.deepForest, totalEstimatedCost),
-                              _buildCategoryLegendItem('Meals', categoryCosts['Meals'] ?? 0, AppColors.dustyRose, totalEstimatedCost),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // 3. Daily Cost Bar Chart & Metrics Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.softWhite,
-                  borderRadius: AppStyles.radiusLg,
-                  border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  ),
+                  const SizedBox(height: 20),
+                  if (isOverTripBudget) _buildTripBudgetWarningBanner(),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.softWhite,
+                      borderRadius: AppStyles.radiusLg,
+                      border: Border.all(color: AppColors.softSage.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'DAILY SPENDING TREND',
+                          'EXPENSE CHANNELS',
                           style: AppStyles.bodySans(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -458,62 +388,118 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
                             letterSpacing: 1.0,
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.warmCream,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            'Avg: \$${avgPerDay.toStringAsFixed(0)}/d',
-                            style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepForest),
-                          ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            SizedBox(
+                              width: 100,
+                              height: 100,
+                              child: CustomPaint(
+                                painter: BudgetChartPainter(
+                                  categoryCosts: categoryCosts,
+                                  colors: const [
+                                    AppColors.sageGreen,
+                                    AppColors.terracotta,
+                                    AppColors.deepForest,
+                                    AppColors.dustyRose,
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 24),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  _buildCategoryLegendItem('Stay', categoryCosts['Stay'] ?? 0, AppColors.sageGreen, totalEstimatedCost),
+                                  _buildCategoryLegendItem('Transport', categoryCosts['Transport'] ?? 0, AppColors.terracotta, totalEstimatedCost),
+                                  _buildCategoryLegendItem('Activities', categoryCosts['Activities'] ?? 0, AppColors.deepForest, totalEstimatedCost),
+                                  _buildCategoryLegendItem('Meals', categoryCosts['Meals'] ?? 0, AppColors.dustyRose, totalEstimatedCost),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
-                    
-                    // Daily costs custom painter
-                    SizedBox(
-                      width: double.infinity,
-                      height: 140,
-                      child: CustomPaint(
-                        painter: DailyBarPainter(
-                          dailyCosts: dailyCosts,
-                          limitThreshold: limitThreshold,
-                          barColor: AppColors.sageGreen.withOpacity(0.75),
-                          alertColor: AppColors.terracotta,
-                          limitLineColor: AppColors.mutedGray.withOpacity(0.8),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.softWhite,
+                      borderRadius: AppStyles.radiusLg,
+                      border: Border.all(color: AppColors.softSage.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'DAILY SPENDING TREND',
+                              style: AppStyles.bodySans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.mutedGray,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.warmCream,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                'Avg: \$${avgPerDay.toStringAsFixed(0)}/d',
+                                style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepForest),
+                              ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 140,
+                          child: CustomPaint(
+                            painter: DailyBarPainter(
+                              dailyCosts: dailyCosts,
+                              limitThreshold: limitThreshold,
+                              barColor: AppColors.sageGreen.withValues(alpha: 0.75),
+                              alertColor: AppColors.terracotta,
+                              limitLineColor: AppColors.mutedGray.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (overBudgetDays.isNotEmpty) ...[
+                    Text(
+                      'EXPENDITURE ALERTS',
+                      style: AppStyles.bodySans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.mutedGray,
+                        letterSpacing: 1.0,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
+                    Column(
+                      children: overBudgetDays.map((dayNum) {
+                        final cost = dailyCosts[dayNum - 1];
+                        return _buildDayBudgetWarningItem(dayNum, cost, limitThreshold);
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 24),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(height: 20),
-
-              // 4. Over-budget Day Warnings Banner alerts
-              if (overBudgetDays.isNotEmpty) ...[
-                Text(
-                  'EXPENDITURE ALERTS',
-                  style: AppStyles.bodySans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.mutedGray,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Column(
-                  children: overBudgetDays.map((dayNum) {
-                    final cost = dailyCosts[dayNum - 1];
-                    return _buildDayBudgetWarningItem(dayNum, cost, limitThreshold);
-                  }).toList(),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -526,9 +512,9 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.terracotta.withOpacity(0.1),
+        color: AppColors.terracotta.withValues(alpha: 0.1),
         borderRadius: AppStyles.radiusMd,
-        border: Border.all(color: AppColors.terracotta.withOpacity(0.3)),
+        border: Border.all(color: AppColors.terracotta.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,7 +580,7 @@ class _BudgetBreakdownScreenState extends State<BudgetBreakdownScreen> {
       decoration: BoxDecoration(
         color: AppColors.softWhite,
         borderRadius: AppStyles.radiusMd,
-        border: Border.all(color: AppColors.terracotta.withOpacity(0.3)),
+        border: Border.all(color: AppColors.terracotta.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

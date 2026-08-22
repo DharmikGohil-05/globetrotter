@@ -109,14 +109,12 @@ class _TripCalendarScreenState extends State<TripCalendarScreen> {
 
     final List<Activity> updatedActivities = List.from(stop.activities);
     
-    // Swap times as well to maintain chronological reordering
     final tempTime = updatedActivities[index].timeString;
     final targetTime = updatedActivities[targetIndex].timeString;
 
     updatedActivities[index] = updatedActivities[index].copyWith(timeString: targetTime);
     updatedActivities[targetIndex] = updatedActivities[targetIndex].copyWith(timeString: tempTime);
 
-    // Swap position in list
     final temp = updatedActivities[index];
     updatedActivities[index] = updatedActivities[targetIndex];
     updatedActivities[targetIndex] = temp;
@@ -168,6 +166,9 @@ class _TripCalendarScreenState extends State<TripCalendarScreen> {
     }
 
     final dates = _getTripDates(trip.startDate, trip.endDate);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final bool isTablet = screenWidth > 600 && screenWidth <= 1024;
 
     return Scaffold(
       backgroundColor: AppColors.warmCream,
@@ -185,198 +186,215 @@ class _TripCalendarScreenState extends State<TripCalendarScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Selected Date Summary Bar
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              color: AppColors.softWhite,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              children: [
+                // Selected Date Summary Bar
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 40 : 20,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softWhite,
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.softSage.withOpacity(0.4)),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'SELECTED DATE',
-                        style: AppStyles.bodySans(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.mutedGray),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SELECTED DATE',
+                            style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.mutedGray, letterSpacing: 1.2),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${_formatDayName(_selectedDate)}, ${_formatDateShort(_selectedDate)}',
+                            style: AppStyles.titleSerif(fontSize: isDesktop ? 24 : 18),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${_formatDayName(_selectedDate)}, ${_formatDateShort(_selectedDate)}',
-                        style: AppStyles.titleSerif(fontSize: 18),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.softSage,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          _getStopForDate(trip.stops, _selectedDate)?.cityName.toUpperCase() ?? 'TRANSIT',
+                          style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.deepForest, letterSpacing: 1),
+                        ),
                       ),
                     ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.softSage,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      _getStopForDate(trip.stops, _selectedDate)?.cityName.toUpperCase() ?? 'TRANSIT',
-                      style: AppStyles.bodySans(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.deepForest),
-                    ),
+                ),
+
+                // Main calendar scroll list / grid
+                Expanded(
+                  child: isDesktop || isTablet
+                      ? GridView.builder(
+                          padding: EdgeInsets.only(
+                            left: isDesktop ? 40 : 20,
+                            right: isDesktop ? 40 : 20,
+                            top: 24,
+                            bottom: 100,
+                          ),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: isDesktop ? 3 : 2,
+                            crossAxisSpacing: 20,
+                            mainAxisSpacing: 20,
+                            childAspectRatio: 0.85,
+                          ),
+                          itemCount: dates.length,
+                          itemBuilder: (context, index) => _buildDateCard(dates[index], index, trip, dates, true),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: dates.length,
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0),
+                            child: _buildDateCard(dates[index], index, trip, dates, false),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateCard(DateTime date, int index, Trip trip, List<DateTime> dates, bool isGrid) {
+    final stop = _getStopForDate(trip.stops, date);
+    final activities = _getActivitiesForDate(stop, date, dates);
+    final isExpanded = _expandedDayIndex == index;
+    final isCurrentSelected = _selectedDate.year == date.year &&
+        _selectedDate.month == date.month &&
+        _selectedDate.day == date.day;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isCurrentSelected ? AppColors.softWhite : AppColors.softWhite.withOpacity(0.7),
+        borderRadius: AppStyles.radiusLg,
+        border: Border.all(
+          color: isCurrentSelected ? AppColors.sageGreen : AppColors.softSage.withOpacity(0.4),
+          width: isCurrentSelected ? 1.5 : 1,
+        ),
+        boxShadow: isCurrentSelected ? AppStyles.shadowSoft : null,
+      ),
+      child: ClipRRect(
+        borderRadius: AppStyles.radiusLg,
+        child: Column(
+          children: [
+            // Day Header Section
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              onTap: () {
+                setState(() {
+                  _selectedDate = date;
+                  if (!isGrid) {
+                    _expandedDayIndex = isExpanded ? null : index;
+                  } else {
+                    _expandedDayIndex = index;
+                  }
+                });
+              },
+              title: Row(
+                children: [
+                  Text(
+                    'Day ${(index + 1).toString().padLeft(2, '0')}',
+                    style: AppStyles.titleSerif(fontSize: 16, color: AppColors.deepForest),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${_formatDateShort(date)}',
+                    style: AppStyles.bodySans(fontSize: 12, color: AppColors.mutedGray),
                   ),
                 ],
               ),
-            ),
-            const Divider(color: AppColors.softSage, height: 1),
-
-            // Main calendar scroll list
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 16.0, bottom: 80.0),
-                physics: const BouncingScrollPhysics(),
-                itemCount: dates.length,
-                itemBuilder: (context, index) {
-                  final date = dates[index];
-                  final stop = _getStopForDate(trip.stops, date);
-                  final activities = _getActivitiesForDate(stop, date, dates);
-                  final isExpanded = _expandedDayIndex == index;
-                  final isCurrentSelected = _selectedDate.year == date.year &&
-                      _selectedDate.month == date.month &&
-                      _selectedDate.day == date.day;
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: isCurrentSelected ? AppColors.softWhite : AppColors.softWhite.withOpacity(0.7),
-                      borderRadius: AppStyles.radiusLg,
-                      border: Border.all(
-                        color: isCurrentSelected ? AppColors.sageGreen : AppColors.softSage.withOpacity(0.4),
-                        width: isCurrentSelected ? 1.5 : 1,
+              subtitle: stop != null
+                  ? Text(
+                      stop.cityName,
+                      style: AppStyles.bodySans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.sageGreen,
                       ),
-                      boxShadow: isCurrentSelected ? AppStyles.shadowSoft : null,
-                    ),
-                    child: Column(
-                      children: [
-                        // Day Header Section (Tap to Expand/Select)
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          onTap: () {
-                            setState(() {
-                              _selectedDate = date;
-                              _expandedDayIndex = isExpanded ? null : index;
-                            });
-                          },
-                          title: Row(
-                            children: [
-                              Text(
-                                'Day ${(index + 1).toString().padLeft(2, '0')}',
-                                style: AppStyles.titleSerif(fontSize: 16, color: AppColors.deepForest),
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                '${_formatDayName(date)}, ${_formatDateShort(date)}',
-                                style: AppStyles.bodySans(fontSize: 12, color: AppColors.mutedGray),
-                              ),
-                            ],
-                          ),
-                          subtitle: stop != null
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 2.0),
-                                  child: Text(
-                                    'Stay: ${stop.cityName}',
-                                    style: AppStyles.bodySans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.sageGreen,
-                                    ),
-                                  ),
-                                )
-                              : null,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (activities.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.softSage,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    '${activities.length}',
-                                    style: AppStyles.bodySans(fontSize: 9, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                isExpanded ? Icons.expand_less : Icons.expand_more,
-                                color: AppColors.mutedGray,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Expanded Activities List Slot
-                        if (isExpanded) ...[
-                          const Divider(color: AppColors.softSage, height: 1),
-                          
-                          // Header panel for editing
-                          if (stop != null)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 16.0, right: 8.0, top: 10.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'PLANNED SCHEDULE',
-                                    style: AppStyles.bodySans(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.mutedGray),
-                                  ),
-                                  TextButton.icon(
-                                    onPressed: () => _addActivityToStop(stop),
-                                    icon: const Icon(Icons.add, size: 12, color: AppColors.sageGreen),
-                                    label: Text(
-                                      'Add Activity',
-                                      style: AppStyles.bodySans(fontSize: 12, color: AppColors.sageGreen, fontWeight: FontWeight.bold),
-                                    ),
-                                    style: TextButton.styleFrom(minimumSize: Size.zero, padding: const EdgeInsets.all(6)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            
-                          // Display activities
-                          if (activities.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(20.0),
-                              child: Text(
-                                'No activities scheduled for this day.',
-                                style: AppStyles.bodySans(fontSize: 12, color: AppColors.mutedGray),
-                              ),
-                            )
-                          else
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: activities.length,
-                              itemBuilder: (context, actIndex) {
-                                final act = activities[actIndex];
-                                return _buildReorderableActivityRow(stop!, act, actIndex == 0, actIndex == activities.length - 1);
-                              },
-                            ),
-                          const SizedBox(height: 12),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  : null,
+              trailing: !isGrid ? Icon(
+                isExpanded ? Icons.expand_less : Icons.expand_more,
+                color: AppColors.mutedGray,
+              ) : null,
             ),
+
+            // Activities List
+            if (isGrid || isExpanded) ...[
+              const Divider(color: AppColors.softSage, height: 1),
+              
+              if (stop != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 16.0, right: 8.0, top: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'PLANNED',
+                        style: AppStyles.bodySans(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.mutedGray),
+                      ),
+                      IconButton(
+                        onPressed: () => _addActivityToStop(stop),
+                        icon: const Icon(Icons.add, size: 14, color: AppColors.sageGreen),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ),
+                
+              Expanded(
+                flex: isGrid ? 1 : 0,
+                child: activities.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(
+                          'No activities.',
+                          style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: !isGrid,
+                        physics: isGrid ? const BouncingScrollPhysics() : const NeverScrollableScrollPhysics(),
+                        itemCount: activities.length,
+                        itemBuilder: (context, actIndex) {
+                          final act = activities[actIndex];
+                          return _buildActivityRow(stop!, act, actIndex == 0, actIndex == activities.length - 1, isGrid);
+                        },
+                      ),
+              ),
+              const SizedBox(height: 8),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildReorderableActivityRow(Stop stop, Activity act, bool isFirstAct, bool isLastAct) {
+  Widget _buildActivityRow(Stop stop, Activity act, bool isFirstAct, bool isLastAct, bool isGrid) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.all(8),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: AppColors.warmCream.withOpacity(0.4),
         borderRadius: AppStyles.radiusMd,
@@ -384,53 +402,37 @@ class _TripCalendarScreenState extends State<TripCalendarScreen> {
       ),
       child: Row(
         children: [
-          // Activity Timing
-          SizedBox(
-            width: 46,
+          Text(
+            act.timeString,
+            style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.sageGreen),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
             child: Text(
-              act.timeString,
-              style: AppStyles.bodySans(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.sageGreen),
+              act.name,
+              style: AppStyles.bodySans(fontSize: 11, fontWeight: FontWeight.w600),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          
-          // Activity Metadata
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (!isGrid) // Only show reorder arrows on mobile/list for simplicity in grid
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  act.name,
-                  style: AppStyles.bodySans(fontSize: 13, fontWeight: FontWeight.bold),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                IconButton(
+                  icon: Icon(Icons.arrow_upward, size: 12, color: isFirstAct ? Colors.transparent : AppColors.sageGreen),
+                  onPressed: isFirstAct ? null : () => _reorderActivity(stop, act, true),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
-                Text(
-                  '${act.durationHours.toStringAsFixed(0)}h • \$${act.cost.toStringAsFixed(0)}',
-                  style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray),
+                IconButton(
+                  icon: Icon(Icons.arrow_downward, size: 12, color: isLastAct ? Colors.transparent : AppColors.sageGreen),
+                  onPressed: isLastAct ? null : () => _reorderActivity(stop, act, false),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
               ],
             ),
-          ),
-          
-          // Reorder Arrows Row
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(Icons.arrow_upward, size: 14, color: isFirstAct ? AppColors.mutedGray.withOpacity(0.3) : AppColors.sageGreen),
-                onPressed: isFirstAct ? null : () => _reorderActivity(stop, act, true),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: Icon(Icons.arrow_downward, size: 14, color: isLastAct ? AppColors.mutedGray.withOpacity(0.3) : AppColors.sageGreen),
-                onPressed: isLastAct ? null : () => _reorderActivity(stop, act, false),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ],
-          ),
         ],
       ),
     );

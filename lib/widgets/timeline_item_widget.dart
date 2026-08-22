@@ -13,6 +13,8 @@ class TimelineItemWidget extends StatelessWidget {
   final VoidCallback onDeleteStop;
   final VoidCallback onAddActivity;
   final Function(String) onDeleteActivity;
+  final VoidCallback onAddHotel;
+  final VoidCallback onDeleteHotel;
   final Widget? dragHandle;
 
   const TimelineItemWidget({
@@ -25,6 +27,8 @@ class TimelineItemWidget extends StatelessWidget {
     required this.onDeleteStop,
     required this.onAddActivity,
     required this.onDeleteActivity,
+    required this.onAddHotel,
+    required this.onDeleteHotel,
     this.dragHandle,
   }) : super(key: key);
 
@@ -224,6 +228,93 @@ class TimelineItemWidget extends StatelessWidget {
                     
                     const Divider(color: AppColors.softSage, height: 1),
 
+                    // Accommodations Section
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 12.0, bottom: 4.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'ACCOMMODATION',
+                            style: AppStyles.bodySans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.mutedGray,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          if (stop.hotel == null)
+                            TextButton.icon(
+                              onPressed: onAddHotel,
+                              icon: const Icon(Icons.add, size: 12, color: AppColors.sageGreen),
+                              label: Text(
+                                'Book',
+                                style: AppStyles.bodySans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.sageGreen,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    if (stop.hotel == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        child: Text(
+                          'No hotel selected for this city.',
+                          style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray.withOpacity(0.6)),
+                        ),
+                      )
+                    else
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        padding: const EdgeInsets.all(10.0),
+                        decoration: BoxDecoration(
+                          color: AppColors.softSage.withOpacity(0.1),
+                          borderRadius: AppStyles.radiusMd,
+                          border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.hotel, size: 18, color: AppColors.sageGreen),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    stop.hotel!.name,
+                                    style: AppStyles.bodySans(fontSize: 13, fontWeight: FontWeight.bold),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    '\$${stop.hotel!.pricePerNight.toStringAsFixed(0)}/night • ${stop.hotel!.rating} ★',
+                                    style: AppStyles.bodySans(fontSize: 11, color: AppColors.mutedGray),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 14, color: AppColors.terracotta),
+                              onPressed: onDeleteHotel,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    const Divider(color: AppColors.softSage, height: 1),
+
                     // Activities Section Header
                     Padding(
                       padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 12.0, bottom: 4.0),
@@ -240,7 +331,7 @@ class TimelineItemWidget extends StatelessWidget {
                             ),
                           ),
                           TextButton.icon(
-                            onPressed: onAddTapOrNoop(onAddActivity),
+                            onPressed: onAddActivity,
                             icon: const Icon(Icons.add, size: 12, color: AppColors.sageGreen),
                             label: Text(
                               'Add',
@@ -291,11 +382,6 @@ class TimelineItemWidget extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  // Prevent multiple double click sheet triggers
-  VoidCallback onAddTapOrNoop(VoidCallback callback) {
-    return callback;
   }
 
   Widget _buildActivityItem(Activity act) {

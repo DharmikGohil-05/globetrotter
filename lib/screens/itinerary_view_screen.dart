@@ -249,7 +249,12 @@ class _ItineraryViewScreenState extends State<ItineraryViewScreen> {
           // Layout Views View Toggler Selector
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 20.0, bottom: 10.0),
+              padding: EdgeInsets.only(
+                left: MediaQuery.of(context).size.width > 1024 ? 40.0 : 20.0,
+                right: MediaQuery.of(context).size.width > 1024 ? 40.0 : 20.0,
+                top: 20.0,
+                bottom: 10.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -339,7 +344,10 @@ class _ItineraryViewScreenState extends State<ItineraryViewScreen> {
           final activities = _getActivitiesForDate(stop, date, dates);
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width > 1024 ? 40.0 : 20.0,
+              vertical: 12.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

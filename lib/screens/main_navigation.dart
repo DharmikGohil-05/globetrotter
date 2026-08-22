@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
 import '../services/storage_service.dart';
 import '../widgets/custom_nav_bar.dart';
+import '../widgets/web_sidebar.dart';
 import '../widgets/add_trip_bottom_sheet.dart';
 import 'dashboard_screen.dart';
 import 'trips_screen.dart';
@@ -22,7 +23,6 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   final StorageService _storageService = StorageService();
 
-  // Route to full-screen creation view
   void _showPlanNewTripSheet() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const CreateTripScreen()),
@@ -35,7 +35,6 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  // Explore screen stub (Part 1 constraint)
   Widget _buildExploreStub() {
     return Scaffold(
       backgroundColor: AppColors.warmCream,
@@ -48,135 +47,17 @@ class _MainNavigationState extends State<MainNavigation> {
             children: [
               Text(
                 'EXPLORE THE WORLD',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
+                style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.mutedGray, letterSpacing: 1.5),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Curated Inspirations',
-                style: AppStyles.titleSerif(fontSize: 28),
-              ),
+              Text('Curated Inspirations', style: AppStyles.titleSerif(fontSize: 28)),
               const SizedBox(height: 16),
               Text(
-                'This section is undergoing curation by our travel guides. Premium destinations, itineraries, and localized recommendations will appear in Part 2.',
-                style: AppStyles.bodySans(
-                  fontSize: 14,
-                  height: 1.5,
-                  color: AppColors.deepCharcoal,
-                ),
+                'This section is undergoing curation by our travel guides. Premium destinations, itineraries, and localized recommendations will appear soon.',
+                style: AppStyles.bodySans(fontSize: 14, height: 1.5, color: AppColors.deepCharcoal),
               ),
               const SizedBox(height: 24),
-              Icon(
-                Icons.auto_awesome_outlined,
-                size: 40,
-                color: AppColors.sageGreen.withOpacity(0.7),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Profile screen stub with logout (Part 1 constraint)
-  Widget _buildProfileStub() {
-    return Scaffold(
-      backgroundColor: AppColors.warmCream,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'USER PROFILE',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Wanderer Account',
-                style: AppStyles.titleSerif(fontSize: 28),
-              ),
-              const SizedBox(height: 30),
-              
-              // Profile Card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.softWhite,
-                  borderRadius: AppStyles.radiusLg,
-                  boxShadow: AppStyles.shadowSoft,
-                  border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: AppColors.softSage,
-                      child: Text(
-                        _storageService.currentUserEmail != null 
-                            ? _storageService.currentUserEmail![0].toUpperCase()
-                            : 'E',
-                        style: AppStyles.titleSerif(fontSize: 24, color: AppColors.deepForest),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Active Explorer',
-                            style: AppStyles.bodySans(fontSize: 15, fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _storageService.currentUserEmail ?? 'explorer@globetrotter.com',
-                            style: AppStyles.bodySans(fontSize: 13, color: AppColors.mutedGray),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              
-              // Logout Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: () {
-                    _storageService.logout();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.terracotta),
-                    shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
-                  ),
-                  child: Text(
-                    'Logout Session',
-                    style: AppStyles.bodySans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.terracotta,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 100), // padding above navigation bar
+              Icon(Icons.auto_awesome_outlined, size: 40, color: AppColors.sageGreen.withOpacity(0.7)),
             ],
           ),
         ),
@@ -186,19 +67,17 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    // Current Active Screen
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final bool isTablet = screenWidth >= 600 && screenWidth <= 1024;
+
     Widget activeScreen;
     switch (_selectedIndex) {
       case 0:
-        activeScreen = DashboardScreen(
-          onNavigateToTab: _onTabSelected,
-          onTriggerPlanNewTrip: _showPlanNewTripSheet,
-        );
+        activeScreen = DashboardScreen(onNavigateToTab: _onTabSelected, onTriggerPlanNewTrip: _showPlanNewTripSheet);
         break;
       case 1:
-        activeScreen = TripsScreen(
-          onTriggerPlanNewTrip: _showPlanNewTripSheet,
-        );
+        activeScreen = TripsScreen(onTriggerPlanNewTrip: _showPlanNewTripSheet);
         break;
       case 2:
         activeScreen = const CitySearchScreen();
@@ -207,21 +86,46 @@ class _MainNavigationState extends State<MainNavigation> {
         activeScreen = const ProfileScreen();
         break;
       default:
-        activeScreen = DashboardScreen(
-          onNavigateToTab: _onTabSelected,
-          onTriggerPlanNewTrip: _showPlanNewTripSheet,
-        );
+        activeScreen = DashboardScreen(onNavigateToTab: _onTabSelected, onTriggerPlanNewTrip: _showPlanNewTripSheet);
     }
 
+    // ── Desktop: Sidebar + Content ────────────────────────────────────────────
+    if (isDesktop) {
+      return Scaffold(
+        body: Row(
+          children: [
+            WebSidebar(
+              selectedIndex: _selectedIndex,
+              onTabSelected: _onTabSelected,
+              onPlanNewTrip: _showPlanNewTripSheet,
+            ),
+            Expanded(child: activeScreen),
+          ],
+        ),
+      );
+    }
+
+    // ── Tablet: Compact Rail + Content ────────────────────────────────────────
+    if (isTablet) {
+      return Scaffold(
+        body: Row(
+          children: [
+            TabletRail(
+              selectedIndex: _selectedIndex,
+              onTabSelected: _onTabSelected,
+              onPlanNewTrip: _showPlanNewTripSheet,
+            ),
+            Expanded(child: activeScreen),
+          ],
+        ),
+      );
+    }
+
+    // ── Mobile: Bottom Nav ────────────────────────────────────────────────────
     return Scaffold(
       body: Stack(
         children: [
-          // Screen contents
-          Positioned.fill(
-            child: activeScreen,
-          ),
-          
-          // Navigation Bar
+          Positioned.fill(child: activeScreen),
           Positioned(
             left: 0,
             right: 0,

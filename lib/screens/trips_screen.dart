@@ -271,6 +271,9 @@ class _TripsScreenState extends State<TripsScreen> {
       }
     }).toList();
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       body: SafeArea(
@@ -279,45 +282,63 @@ class _TripsScreenState extends State<TripsScreen> {
           children: [
             // Header Title
             Padding(
-              padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 24.0, bottom: 16.0),
+              padding: EdgeInsets.only(
+                left: isDesktop ? 40.0 : 20.0,
+                right: isDesktop ? 40.0 : 20.0,
+                top: isDesktop ? 32.0 : 24.0,
+                bottom: 16.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Curated Journeys',
-                    style: AppStyles.titleSerif(fontSize: 28),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (isDesktop)
+                        Text(
+                          'MY JOURNEYS',
+                          style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.mutedGray, letterSpacing: 1.5),
+                        ),
+                      if (isDesktop) const SizedBox(height: 4),
+                      Text(
+                        'Curated Journeys',
+                        style: AppStyles.titleSerif(fontSize: isDesktop ? 36 : 28),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.add, color: AppColors.deepForest),
+                  ElevatedButton.icon(
                     onPressed: widget.onTriggerPlanNewTrip,
+                    icon: const Icon(Icons.add, size: 16),
+                    label: Text(
+                      isDesktop ? 'Plan New Trip' : 'New',
+                      style: AppStyles.bodySans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.softWhite),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.sageGreen,
+                      foregroundColor: AppColors.softWhite,
+                      elevation: 0,
+                      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 20 : 14, vertical: 10),
+                      shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                    ),
                   ),
                 ],
               ),
             ),
 
-            // Tab bar toggle (Upcoming vs Past)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 40.0 : 20.0),
               child: Row(
                 children: [
-                  _buildTabButton(
-                    title: 'UPCOMING',
-                    isActive: _showUpcoming,
-                    onTap: () => setState(() => _showUpcoming = true),
-                  ),
+                  _buildTabButton(title: 'UPCOMING', isActive: _showUpcoming, onTap: () => setState(() => _showUpcoming = true)),
                   const SizedBox(width: 24),
-                  _buildTabButton(
-                    title: 'PAST',
-                    isActive: !_showUpcoming,
-                    onTap: () => setState(() => _showUpcoming = false),
-                  ),
+                  _buildTabButton(title: 'PAST', isActive: !_showUpcoming, onTap: () => setState(() => _showUpcoming = false)),
                 ],
               ),
             ),
             const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0),
-              child: Divider(color: AppColors.softSage, height: 1),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 40.0 : 20.0),
+              child: const Divider(color: AppColors.softSage, height: 1),
             ),
             const SizedBox(height: 16),
 
@@ -327,16 +348,19 @@ class _TripsScreenState extends State<TripsScreen> {
                   ? _buildEmptyState()
                   : LayoutBuilder(
                       builder: (context, constraints) {
-                        final bool isWide = constraints.maxWidth > 700;
-                        if (isWide) {
+                        final bool isWide = constraints.maxWidth > 1024;
+                        final bool isMedium = constraints.maxWidth > 700 && constraints.maxWidth <= 1024;
+                        final double hPad = isWide ? 40.0 : 20.0;
+                        if (isWide || isMedium) {
+                          final int cols = isWide ? 3 : 2;
                           return GridView.builder(
-                            padding: const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 100.0),
+                            padding: EdgeInsets.only(left: hPad, right: hPad, bottom: isWide ? 40.0 : 100.0),
                             physics: const BouncingScrollPhysics(),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: cols,
                               crossAxisSpacing: 20,
-                              mainAxisSpacing: 10,
-                              childAspectRatio: 1.15,
+                              mainAxisSpacing: 20,
+                              childAspectRatio: isWide ? 0.9 : 1.1,
                             ),
                             itemCount: filteredTrips.length,
                             itemBuilder: (context, index) {

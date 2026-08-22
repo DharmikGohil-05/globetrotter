@@ -1,4 +1,5 @@
 import 'activity.dart';
+import 'hotel.dart';
 
 class Stop {
   final String id;
@@ -8,6 +9,7 @@ class Stop {
   final DateTime endDate;
   final String imagePath;
   final List<Activity> activities;
+  final Hotel? hotel;
 
   Stop({
     required this.id,
@@ -17,6 +19,7 @@ class Stop {
     required this.endDate,
     required this.imagePath,
     required this.activities,
+    this.hotel,
   });
 
   int get durationInDays {
@@ -33,6 +36,9 @@ class Stop {
     for (var act in activities) {
       spent += act.cost;
     }
+    if (hotel != null) {
+      spent += (hotel!.pricePerNight * nights);
+    }
     return spent;
   }
 
@@ -45,6 +51,7 @@ class Stop {
       'endDate': endDate.toIso8601String(),
       'imagePath': imagePath,
       'activities': activities.map((a) => a.toJson()).toList(),
+      'hotel': hotel?.toJson(),
     };
   }
 
@@ -58,6 +65,7 @@ class Stop {
       endDate: DateTime.parse(json['endDate']),
       imagePath: json['imagePath'],
       activities: activityList.map((a) => Activity.fromJson(a)).toList(),
+      hotel: json['hotel'] != null ? Hotel.fromJson(json['hotel']) : null,
     );
   }
 
@@ -68,6 +76,7 @@ class Stop {
     DateTime? endDate,
     String? imagePath,
     List<Activity>? activities,
+    Hotel? hotel,
   }) {
     return Stop(
       id: this.id,
@@ -77,6 +86,7 @@ class Stop {
       endDate: endDate ?? this.endDate,
       imagePath: imagePath ?? this.imagePath,
       activities: activities ?? this.activities,
+      hotel: hotel ?? this.hotel,
     );
   }
 }

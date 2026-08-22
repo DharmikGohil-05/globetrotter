@@ -187,6 +187,10 @@ class PublicItineraryScreen extends StatelessWidget {
     // Aggregate stop names for route description
     final routeText = trip.stops.map((s) => s.cityName).join(' → ');
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth > 1024;
+    final double hPad = isDesktop ? 40.0 : 20.0;
+
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       body: CustomScrollView(
@@ -194,7 +198,7 @@ class PublicItineraryScreen extends StatelessWidget {
         slivers: [
           // Public Banner Header image
           SliverAppBar(
-            expandedHeight: 280.0,
+            expandedHeight: isDesktop ? 380.0 : 280.0,
             floating: false,
             pinned: true,
             elevation: 0,
@@ -276,9 +280,12 @@ class PublicItineraryScreen extends StatelessWidget {
 
           // Overview metrics cards & sharing controls
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Padding(
+                  padding: EdgeInsets.all(hPad),
+                  child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Action buttons bar
@@ -359,6 +366,8 @@ class PublicItineraryScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+          ),
 
           // Chronological day journal (read-only view)
           SliverList(
@@ -369,7 +378,7 @@ class PublicItineraryScreen extends StatelessWidget {
                 final activities = _getActivitiesForDate(stop, date);
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                  padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 12.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
