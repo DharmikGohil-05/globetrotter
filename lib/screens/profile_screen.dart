@@ -14,15 +14,18 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final StorageService _storageService = StorageService();
   
-  // Settings values
+  // Profile settings state values
   String _selectedLanguage = 'English';
+  String _travelStyle = 'Luxury & Cultural';
+  String _preferredCurrency = 'USD (\$)';
   bool _sharePublicly = true;
+  bool _budgetReminders = true;
+  bool _flightAlerts = false;
   bool _localTelemetry = false;
 
   void _onLogout() {
     _storageService.logout();
     
-    // Pop all routes and replace with LoginScreen to secure account signout
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => const LoginScreen()),
       (route) => false,
@@ -61,9 +64,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.of(context).pop();
-              _storageService.clearAllData(); // reset database
+              await _storageService.clearAllData(); // reset database
               _onLogout(); // kick out
             },
             style: ElevatedButton.styleFrom(
@@ -135,6 +138,127 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _changeTravelStyle() {
+    final List<String> styles = ['Luxury & Cultural', 'Adventure & Exploration', 'Culinary & Tasting', 'Budget Backpacker', 'Wellness & Relaxing'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.warmCream,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SELECT TRAVEL STYLE',
+                style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.mutedGray, letterSpacing: 1.0),
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: styles.length,
+                  itemBuilder: (context, index) {
+                    final st = styles[index];
+                    final isSelected = _travelStyle == st;
+                    return ListTile(
+                      title: Text(
+                        st,
+                        style: AppStyles.bodySans(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? AppColors.sageGreen : AppColors.deepCharcoal,
+                        ),
+                      ),
+                      trailing: isSelected ? const Icon(Icons.check, color: AppColors.sageGreen) : null,
+                      onTap: () {
+                        setState(() => _travelStyle = st);
+                        Navigator.of(context).pop();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _changeCurrency() {
+    final List<String> currencies = ['USD (\$)', 'EUR (€)', 'JPY (¥)', 'GBP (£)'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.warmCream,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SELECT PREFERRED CURRENCY',
+                style: AppStyles.bodySans(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.mutedGray, letterSpacing: 1.0),
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: currencies.length,
+                  itemBuilder: (context, index) {
+                    final curr = currencies[index];
+                    final isSelected = _preferredCurrency == curr;
+                    return ListTile(
+                      title: Text(
+                        curr,
+                        style: AppStyles.bodySans(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? AppColors.sageGreen : AppColors.deepCharcoal,
+                        ),
+                      ),
+                      trailing: isSelected ? const Icon(Icons.check, color: AppColors.sageGreen) : null,
+                      onTap: () {
+                        setState(() => _preferredCurrency = curr);
+                        Navigator.of(context).pop();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _clearCache() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('GlobeTrotter cache purged successfully (0.8 MB).', style: AppStyles.bodySans(color: AppColors.softWhite)),
+        backgroundColor: AppColors.success,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = _storageService.currentUserEmail ?? 'explorer@globetrotter.com';
@@ -154,7 +278,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: SafeArea(
         child: ListView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+          padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 10.0, bottom: 120.0),
           children: [
             // User Avatar & Name Card
             Center(
@@ -163,7 +287,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Container(
                     width: 80,
                     height: 80,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.deepForest,
                       shape: BoxShape.circle,
                       boxShadow: AppStyles.shadowSoft,
@@ -193,9 +317,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 32),
 
-            // Category: Preferences
-            _buildSectionHeader('PREFERENCES'),
+            // Category: Travel Profile
+            _buildSectionHeader('TRAVEL PROFILE'),
             const SizedBox(height: 8),
+            _buildSettingsTile(
+              icon: Icons.flight_takeoff_outlined,
+              title: 'Travel Signature Style',
+              trailingText: _travelStyle,
+              onTap: _changeTravelStyle,
+            ),
+            const SizedBox(height: 12),
+            _buildSettingsTile(
+              icon: Icons.payments_outlined,
+              title: 'Preferred Currency',
+              trailingText: _preferredCurrency,
+              onTap: _changeCurrency,
+            ),
+            const SizedBox(height: 12),
             _buildSettingsTile(
               icon: Icons.language_outlined,
               title: 'Language Preference',
@@ -208,7 +346,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: 'Saved Destinations',
               trailingText: '4 locations',
               onTap: () {
-                // Show a dialog listing saved destinations
                 showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -232,6 +369,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 24),
 
+            // Category: Travel Notifications
+            _buildSectionHeader('TRAVEL ALERTS'),
+            const SizedBox(height: 8),
+            _buildSwitchTile(
+              icon: Icons.notifications_active_outlined,
+              title: 'Budget Warnings',
+              value: _budgetReminders,
+              onChanged: (val) => setState(() => _budgetReminders = val),
+            ),
+            const SizedBox(height: 12),
+            _buildSwitchTile(
+              icon: Icons.notifications_none_outlined,
+              title: 'Flight Status Alerts',
+              value: _flightAlerts,
+              onChanged: (val) => setState(() => _flightAlerts = val),
+            ),
+            const SizedBox(height: 24),
+
             // Category: Privacy
             _buildSectionHeader('PRIVACY & TELEMETRY'),
             const SizedBox(height: 8),
@@ -247,6 +402,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: 'Enable Local Telemetry',
               value: _localTelemetry,
               onChanged: (val) => setState(() => _localTelemetry = val),
+            ),
+            const SizedBox(height: 24),
+
+            // Category: App Storage
+            _buildSectionHeader('STORAGE & CACHE'),
+            const SizedBox(height: 8),
+            _buildSettingsTile(
+              icon: Icons.cleaning_services_outlined,
+              title: 'Purge Temporary Cache',
+              trailingText: '0.8 MB',
+              onTap: _clearCache,
             ),
             const SizedBox(height: 24),
 
@@ -266,7 +432,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: AppColors.terracotta,
               onTap: _onDeleteAccount,
             ),
-            const SizedBox(height: 80),
           ],
         ),
       ),

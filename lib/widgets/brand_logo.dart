@@ -41,18 +41,19 @@ class GlobeTrotterLogo extends StatelessWidget {
           'GLOBETROTTER',
           style: AppStyles.bodySans(
             fontSize: fontSize,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             color: activeColor,
-            letterSpacing: 3.0,
+            letterSpacing: 4.0,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           'c u r a t e d   j o u r n e y s',
-          style: AppStyles.titleSerif(
-            fontSize: fontSize * 0.45,
-            fontWeight: FontWeight.w400,
-            color: activeColor.withOpacity(0.7),
+          style: AppStyles.bodySans(
+            fontSize: fontSize * 0.42,
+            fontWeight: FontWeight.w600,
+            color: activeColor.withOpacity(0.6),
+            letterSpacing: 1.5,
           ),
         ),
       ],
@@ -92,19 +93,18 @@ class _LogoPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.07
+      ..strokeWidth = size.width * 0.05
       ..strokeCap = StrokeCap.round;
 
     final gridPaint = Paint()
-      ..color = color.withOpacity(0.25)
+      ..color = color.withOpacity(0.18)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.04
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = size.width * 0.035;
 
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width * 0.38;
 
-    // 1. Draw Globe Grid Lines inside (Equator & Meridian curves)
+    // 1. Draw Globe Grid Lines (Meridian and Latitude curves)
     canvas.drawLine(
       Offset(center.dx - radius, center.dy),
       Offset(center.dx + radius, center.dy),
@@ -118,52 +118,65 @@ class _LogoPainter extends CustomPainter {
       gridPaint,
     );
 
-    // 2. Draw Geometric G shape (Circle Arc + Crossbar + Riser)
+    // 2. Draw Geometric G shape (Circle Arc + Sleek Crossbar)
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
     
-    // G outer curve (from top right 315 deg to bottom right 45 deg, sweeping 270 deg)
-    canvas.drawArc(rect, -pi * 0.25, pi * 1.5, false, paint);
+    // G outer curve (from 45 deg above horizontal to 45 deg below horizontal)
+    canvas.drawArc(rect, -pi * 0.2, pi * 1.45, false, paint);
 
     // G horizontal crossbar cut-in
     canvas.drawLine(
-      Offset(center.dx + radius * 0.7, center.dy),
+      Offset(center.dx + radius * 0.65, center.dy),
       Offset(center.dx + radius * 0.15, center.dy),
       paint,
     );
 
     // G vertical riser connecting curve end to crossbar
     canvas.drawLine(
-      Offset(center.dx + radius * 0.7, center.dy),
-      Offset(center.dx + radius * 0.7, center.dy + radius * 0.4),
+      Offset(center.dx + radius * 0.65, center.dy),
+      Offset(center.dx + radius * 0.65, center.dy + radius * 0.35),
       paint,
     );
 
-    // 3. Draw Tilted Journey Orbit & Voyager Dot
+    // 3. Draw Tilted Double Journey Orbits & Voyager Dot
     canvas.save();
     canvas.translate(center.dx, center.dy);
+    
+    // Orbit 1: Primary diagonal orbit loop
+    canvas.save();
     canvas.rotate(-pi / 6); // -30 degrees tilt
-
-    final orbitPaint = Paint()
-      ..color = color.withOpacity(0.55)
+    final orbitPaint1 = Paint()
+      ..color = color.withOpacity(0.45)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.04;
-
-    final solidPaint = Paint()
+      ..strokeWidth = size.width * 0.03;
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: radius * 2.3, height: radius * 0.4),
+      orbitPaint1,
+    );
+    
+    // Voyager dot on Orbit 1
+    final voyagerPaint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-
-    // Orbit ellipse path
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset.zero, width: radius * 2.3, height: radius * 0.45),
-      orbitPaint,
-    );
-
-    // Voyager dot representing traveler movement
     canvas.drawCircle(
       Offset(radius * 1.15, 0),
-      size.width * 0.08,
-      solidPaint,
+      size.width * 0.065,
+      voyagerPaint,
     );
+    canvas.restore();
+
+    // Orbit 2: Secondary offset orbit loop (creates beautiful cosmic dimension)
+    canvas.save();
+    canvas.rotate(pi / 4); // 45 degrees tilt
+    final orbitPaint2 = Paint()
+      ..color = color.withOpacity(0.2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.02;
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: radius * 2.1, height: radius * 0.35),
+      orbitPaint2,
+    );
+    canvas.restore();
 
     canvas.restore();
   }

@@ -46,14 +46,14 @@ class AppStyles {
     boxShadow: shadowSoft,
   );
 
-  // Typography - Serif (Playfair Display for editorial feel)
+  // Typography - Display (Sora for modern readable luxury)
   static TextStyle titleSerif({
     double fontSize = 28,
     FontWeight fontWeight = FontWeight.w600,
     Color color = AppColors.deepForest,
     double? height,
   }) {
-    return GoogleFonts.playfairDisplay(
+    return GoogleFonts.sora(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,

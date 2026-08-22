@@ -73,6 +73,11 @@ class StorageService extends ChangeNotifier {
     {'name': 'Reykjavik', 'country': 'Iceland', 'cost': r'$$$', 'popularity': 'Trending', 'region': 'Nordics', 'image': 'assets/images/reykjavik.png'},
     {'name': 'Paris', 'country': 'France', 'cost': r'$$$', 'popularity': 'Iconic', 'region': 'Europe', 'image': 'assets/images/auth_bg.png'},
     {'name': 'Tokyo', 'country': 'Japan', 'cost': r'$$', 'popularity': 'High Energy', 'region': 'Asia', 'image': 'assets/images/splash_bg.png'},
+    {'name': 'Santorini', 'country': 'Greece', 'cost': r'$$$$', 'popularity': 'Dreamy Views', 'region': 'Europe', 'image': 'assets/images/amalfi.png'},
+    {'name': 'Swiss Alps', 'country': 'Switzerland', 'cost': r'$$$$', 'popularity': 'Alpine Luxury', 'region': 'Europe', 'image': 'assets/images/chamonix.png'},
+    {'name': 'Bali', 'country': 'Indonesia', 'cost': r'$$', 'popularity': 'Tropical Haven', 'region': 'Asia', 'image': 'assets/images/kyoto.png'},
+    {'name': 'Sydney', 'country': 'Australia', 'cost': r'$$$', 'popularity': 'Harbor Life', 'region': 'Oceania', 'image': 'assets/images/splash_bg.png'},
+    {'name': 'Barcelona', 'country': 'Spain', 'cost': r'$$$', 'popularity': 'Art & Sea', 'region': 'Europe', 'image': 'assets/images/auth_bg.png'},
   ];
 
   // Available Activities for search
@@ -85,6 +90,11 @@ class StorageService extends ChangeNotifier {
     {'name': 'Traditional Tea Ceremony', 'desc': 'Participate in a serene powdered matcha host ceremony inside a historical teahouse.', 'duration': 2.0, 'cost': 120.0, 'category': 'Culture', 'image': 'assets/images/kyoto.png'},
     {'name': 'Blue Lagoon Soak', 'desc': 'Relax in mineral-rich, warm volcanic pool water inside Reykjavik lava fields.', 'duration': 4.0, 'cost': 95.0, 'category': 'Adventure', 'image': 'assets/images/reykjavik.png'},
     {'name': 'Icelandic Culinary Tour', 'desc': 'Sample organic cured meats, sourdough, and local dairy creations.', 'duration': 3.0, 'cost': 110.0, 'category': 'Food', 'image': 'assets/images/reykjavik.png'},
+    {'name': 'Santorini Caldera Sail', 'desc': 'Sail around the volcanic caldera on a catamaran with local wine and dinner.', 'duration': 4.5, 'cost': 220.0, 'category': 'Sightseeing', 'image': 'assets/images/amalfi.png'},
+    {'name': 'Matterhorn Glacier Heli', 'desc': 'Fly over the snow-covered peak of the Matterhorn and land on a high glacier.', 'duration': 1.5, 'cost': 380.0, 'category': 'Adventure', 'image': 'assets/images/chamonix.png'},
+    {'name': 'Ubud Rice Terrace Trek', 'desc': 'Walk the Ubud Tegalalang terraces followed by a flower petal bath.', 'duration': 3.0, 'cost': 75.0, 'category': 'Adventure', 'image': 'assets/images/kyoto.png'},
+    {'name': 'Michelin Tapas Masterclass', 'desc': 'Learn secrets of authentic Spanish tapas and paella cooking with a Michelin chef.', 'duration': 4.0, 'cost': 140.0, 'category': 'Food', 'image': 'assets/images/auth_bg.png'},
+    {'name': 'Sydney Opera Backstage VIP', 'desc': 'Access private backstage chambers followed by dinner in the harbor.', 'duration': 2.5, 'cost': 180.0, 'category': 'Culture', 'image': 'assets/images/splash_bg.png'},
   ];
 
   // File system database helpers
@@ -445,6 +455,19 @@ class StorageService extends ChangeNotifier {
       await _saveToDatabase();
       notifyListeners();
     }
+  }
+
+  Future<void> clearAllData() async {
+    _trips.clear();
+    try {
+      final file = await _getDatabaseFile();
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (e) {
+      debugPrint('Error clearing database file: $e');
+    }
+    notifyListeners();
   }
 
   // Helper to pick default cover photos based on destination text match
