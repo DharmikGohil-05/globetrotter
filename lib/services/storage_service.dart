@@ -11,8 +11,15 @@ class StorageService extends ChangeNotifier {
   // Singleton Pattern
   static final StorageService _instance = StorageService._internal();
   factory StorageService() => _instance;
-  StorageService._internal() {
-    _loadInitialData();
+  StorageService._internal();
+
+  bool _isInitialized = false;
+  bool get isInitialized => _isInitialized;
+
+  Future<void> initialize() async {
+    if (_isInitialized) return;
+    await _loadInitialData();
+    _isInitialized = true;
   }
 
   // Auth State

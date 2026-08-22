@@ -75,53 +75,133 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _forgotPassword() {
-    showDialog(
+    final TextEditingController resetEmailController = TextEditingController();
+    
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.warmCream,
-        shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
-        title: Text(
-          'Reset Password',
-          style: AppStyles.titleSerif(fontSize: 20),
-        ),
-        content: Text(
-          'Enter your email address and we will send instructions to restore access.',
-          style: AppStyles.bodySans(fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              'Cancel',
-              style: AppStyles.bodySans(color: AppColors.mutedGray, fontWeight: FontWeight.w600),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.warmCream,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
             ),
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Instructions sent successfully.',
-                    style: AppStyles.bodySans(color: AppColors.softWhite),
-                  ),
-                  backgroundColor: AppColors.success,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 28,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 28,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'RESTORE ACCESS',
+                style: AppStyles.bodySans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.mutedGray,
+                  letterSpacing: 1.0,
                 ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.sageGreen,
-              foregroundColor: AppColors.softWhite,
-            ),
-            child: Text(
-              'Send Reset Link',
-              style: AppStyles.bodySans(color: AppColors.softWhite, fontWeight: FontWeight.w600),
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Reset Password',
+                style: AppStyles.titleSerif(fontSize: 22),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Enter your account email below. We will dispatch instructions to restore your journey access.',
+                style: AppStyles.bodySans(fontSize: 13, color: AppColors.mutedGray),
+              ),
+              const SizedBox(height: 20),
+              
+              // Email Input Field
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.softWhite,
+                  borderRadius: AppStyles.radiusMd,
+                  border: Border.all(color: AppColors.softSage.withOpacity(0.5)),
+                ),
+                child: Center(
+                  child: TextField(
+                    controller: resetEmailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      hintText: 'Enter your email address',
+                      hintStyle: AppStyles.bodySans(color: AppColors.mutedGray.withOpacity(0.5), fontSize: 13),
+                      border: InputBorder.none,
+                      isDense: true,
+                    ),
+                    style: AppStyles.bodySans(fontSize: 14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      'Cancel',
+                      style: AppStyles.bodySans(color: AppColors.mutedGray, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      final email = resetEmailController.text.trim();
+                      if (email.isEmpty || !email.contains('@')) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Please enter a valid email address.', style: AppStyles.bodySans(color: AppColors.softWhite)),
+                            backgroundColor: AppColors.terracotta,
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Password reset instructions sent to $email.',
+                            style: AppStyles.bodySans(color: AppColors.softWhite),
+                          ),
+                          backgroundColor: AppColors.success,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.sageGreen,
+                      foregroundColor: AppColors.softWhite,
+                      elevation: 0,
+                      shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    ),
+                    child: Text(
+                      'Reset Password',
+                      style: AppStyles.bodySans(color: AppColors.softWhite, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

@@ -116,7 +116,38 @@ class _ItineraryViewScreenState extends State<ItineraryViewScreen> {
     );
 
     if (trip.id.isEmpty) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: AppColors.warmCream,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: AppColors.terracotta),
+                const SizedBox(height: 16),
+                Text('Journey Not Found', style: AppStyles.titleSerif(fontSize: 22)),
+                const SizedBox(height: 8),
+                Text(
+                  'The requested journey details could not be found. It may have been removed.',
+                  style: AppStyles.bodySans(color: AppColors.mutedGray),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.deepForest,
+                    foregroundColor: AppColors.softWhite,
+                    shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                  ),
+                  child: Text('Return to Dashboard', style: AppStyles.bodySans(color: AppColors.softWhite, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     final tripDates = _getTripDates(trip.startDate, trip.endDate);

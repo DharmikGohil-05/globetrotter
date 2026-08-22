@@ -69,7 +69,7 @@ class AppStyles {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.outfit(
+    return GoogleFonts.inter(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,

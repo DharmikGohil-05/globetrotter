@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'constants/colors.dart';
+import 'services/storage_service.dart';
 import 'screens/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Pre-initialize the JSON database before rendering the app.
+  // This secures synchronous retrieval of trips and halts the blank/loading screen bug.
+  await StorageService().initialize();
+  
   runApp(const GlobeTrotterApp());
 }
 

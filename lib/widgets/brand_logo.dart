@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
@@ -91,62 +92,80 @@ class _LogoPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = size.width * 0.07
+      ..strokeCap = StrokeCap.round;
+
+    final gridPaint = Paint()
+      ..color = color.withOpacity(0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.04
       ..strokeCap = StrokeCap.round;
 
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width * 0.4;
+    final radius = size.width * 0.38;
 
-    // Draw Outer Circle (Globe Boundary)
-    canvas.drawCircle(center, radius, paint);
-
-    // Draw Horizontal Equator line
+    // 1. Draw Globe Grid Lines inside (Equator & Meridian curves)
     canvas.drawLine(
       Offset(center.dx - radius, center.dy),
       Offset(center.dx + radius, center.dy),
-      paint,
+      gridPaint,
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi * 0.5,
+      pi,
+      false,
+      gridPaint,
     );
 
-    // Draw Vertical Prime Meridian line
+    // 2. Draw Geometric G shape (Circle Arc + Crossbar + Riser)
+    final Rect rect = Rect.fromCircle(center: center, radius: radius);
+    
+    // G outer curve (from top right 315 deg to bottom right 45 deg, sweeping 270 deg)
+    canvas.drawArc(rect, -pi * 0.25, pi * 1.5, false, paint);
+
+    // G horizontal crossbar cut-in
     canvas.drawLine(
-      Offset(center.dx, center.dy - radius),
-      Offset(center.dx, center.dy + radius),
+      Offset(center.dx + radius * 0.7, center.dy),
+      Offset(center.dx + radius * 0.15, center.dy),
       paint,
     );
 
-    // Draw Curved Latitude line (Top curve)
-    final pathLatitude = Path();
-    pathLatitude.moveTo(center.dx - radius * 0.86, center.dy - radius * 0.5);
-    pathLatitude.quadraticBezierTo(
-      center.dx,
-      center.dy - radius * 0.1,
-      center.dx + radius * 0.86,
-      center.dy - radius * 0.5,
+    // G vertical riser connecting curve end to crossbar
+    canvas.drawLine(
+      Offset(center.dx + radius * 0.7, center.dy),
+      Offset(center.dx + radius * 0.7, center.dy + radius * 0.4),
+      paint,
     );
-    canvas.drawPath(pathLatitude, paint);
 
-    // Draw Curved Meridian line (Left curve)
-    final pathMeridian = Path();
-    pathMeridian.moveTo(center.dx - radius * 0.5, center.dy - radius * 0.86);
-    pathMeridian.quadraticBezierTo(
-      center.dx - radius * 0.1,
-      center.dy,
-      center.dx - radius * 0.5,
-      center.dy + radius * 0.86,
-    );
-    canvas.drawPath(pathMeridian, paint);
+    // 3. Draw Tilted Journey Orbit & Voyager Dot
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-pi / 6); // -30 degrees tilt
 
-    // Draw stylized Compass Pointer (Solid Triangle overlay in top right corner)
-    final fillPaint = Paint()
+    final orbitPaint = Paint()
+      ..color = color.withOpacity(0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.04;
+
+    final solidPaint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-      
-    final compassPath = Path();
-    compassPath.moveTo(center.dx + radius * 0.3, center.dy - radius * 0.3);
-    compassPath.lineTo(center.dx + radius * 0.9, center.dy - radius * 0.9);
-    compassPath.lineTo(center.dx + radius * 0.7, center.dy - radius * 0.1);
-    compassPath.close();
-    canvas.drawPath(compassPath, fillPaint);
+
+    // Orbit ellipse path
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: radius * 2.3, height: radius * 0.45),
+      orbitPaint,
+    );
+
+    // Voyager dot representing traveler movement
+    canvas.drawCircle(
+      Offset(radius * 1.15, 0),
+      size.width * 0.08,
+      solidPaint,
+    );
+
+    canvas.restore();
   }
 
   @override

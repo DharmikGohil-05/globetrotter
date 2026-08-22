@@ -9,6 +9,7 @@ import 'trips_screen.dart';
 import 'login_screen.dart';
 import 'create_trip_screen.dart';
 import 'city_search_screen.dart';
+import 'profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({Key? key}) : super(key: key);
@@ -203,7 +204,7 @@ class _MainNavigationState extends State<MainNavigation> {
         activeScreen = const CitySearchScreen();
         break;
       case 3:
-        activeScreen = _buildProfileStub();
+        activeScreen = const ProfileScreen();
         break;
       default:
         activeScreen = DashboardScreen(
