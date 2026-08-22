@@ -577,8 +577,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           spent: 0,
                           imagePath: dest.imagePath,
                         ),
-                        onSave: (newTrip) {
-                          _storageService.addTrip(newTrip);
+                        onSave: (newTrip) async {
+                          await _storageService.addTrip(newTrip);
+                          if (mounted) {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ItineraryBuilderScreen(tripId: newTrip.id),
+                              ),
+                            );
+                          }
                         },
                       ),
                     );
