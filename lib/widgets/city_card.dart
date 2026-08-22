@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
@@ -20,18 +21,23 @@ class CityCard extends StatelessWidget {
     final popularity = cityData['popularity'] ?? '';
     final imagePath = cityData['image'] ?? 'assets/images/amalfi.png';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      decoration: BoxDecoration(
-        color: AppColors.softWhite,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: ClipRRect(
         borderRadius: AppStyles.radiusLg,
-        boxShadow: AppStyles.shadowSoft,
-        border: Border.all(
-          color: AppColors.softSage.withOpacity(0.4),
-          width: 1,
-        ),
-      ),
-      child: Column(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.softWhite.withOpacity(0.65),
+              borderRadius: AppStyles.radiusLg,
+              border: Border.all(
+                color: AppColors.softWhite.withOpacity(0.55),
+                width: 1.5,
+              ),
+              boxShadow: AppStyles.shadowSoft,
+            ),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // City Image & Overlays
@@ -186,6 +192,9 @@ class CityCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  ),
+),
     );
   }
 }

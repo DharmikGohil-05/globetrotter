@@ -276,163 +276,168 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: ListView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 10.0, bottom: 120.0),
-          children: [
-            // User Avatar & Name Card
-            Center(
-              child: Column(
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: AppColors.deepForest,
-                      shape: BoxShape.circle,
-                      boxShadow: AppStyles.shadowSoft,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      initial,
-                      style: AppStyles.titleSerif(
-                        fontSize: 32,
-                        color: AppColors.softWhite,
-                        fontWeight: FontWeight.normal,
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 10.0, bottom: 120.0),
+              children: [
+                // User Avatar & Name Card
+                Center(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 80,
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: AppColors.deepForest,
+                          shape: BoxShape.circle,
+                          boxShadow: AppStyles.shadowSoft,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          initial,
+                          style: AppStyles.titleSerif(
+                            fontSize: 32,
+                            color: AppColors.softWhite,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Travel Explorer',
+                        style: AppStyles.titleSerif(fontSize: 20),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        email,
+                        style: AppStyles.bodySans(fontSize: 13, color: AppColors.mutedGray),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Travel Explorer',
-                    style: AppStyles.titleSerif(fontSize: 20),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    email,
-                    style: AppStyles.bodySans(fontSize: 13, color: AppColors.mutedGray),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
+                ),
+                const SizedBox(height: 32),
 
-            // Category: Travel Profile
-            _buildSectionHeader('TRAVEL PROFILE'),
-            const SizedBox(height: 8),
-            _buildSettingsTile(
-              icon: Icons.flight_takeoff_outlined,
-              title: 'Travel Signature Style',
-              trailingText: _travelStyle,
-              onTap: _changeTravelStyle,
-            ),
-            const SizedBox(height: 12),
-            _buildSettingsTile(
-              icon: Icons.payments_outlined,
-              title: 'Preferred Currency',
-              trailingText: _preferredCurrency,
-              onTap: _changeCurrency,
-            ),
-            const SizedBox(height: 12),
-            _buildSettingsTile(
-              icon: Icons.language_outlined,
-              title: 'Language Preference',
-              trailingText: _selectedLanguage,
-              onTap: _changeLanguage,
-            ),
-            const SizedBox(height: 12),
-            _buildSettingsTile(
-              icon: Icons.bookmark_border,
-              title: 'Saved Destinations',
-              trailingText: '4 locations',
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    backgroundColor: AppColors.warmCream,
-                    shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
-                    title: Text('Saved Destinations', style: AppStyles.titleSerif(fontSize: 18)),
-                    content: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: ['Kyoto, Japan', 'Amalfi Coast, Italy', 'Chamonix, France', 'Reykjavik, Iceland'].map((dest) {
-                        return Chip(
-                          label: Text(dest, style: AppStyles.bodySans(fontSize: 11)),
-                          backgroundColor: AppColors.softWhite,
-                          side: const BorderSide(color: AppColors.softSage),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 24),
+                // Category: Travel Profile
+                _buildSectionHeader('TRAVEL PROFILE'),
+                const SizedBox(height: 8),
+                _buildSettingsTile(
+                  icon: Icons.flight_takeoff_outlined,
+                  title: 'Travel Signature Style',
+                  trailingText: _travelStyle,
+                  onTap: _changeTravelStyle,
+                ),
+                const SizedBox(height: 12),
+                _buildSettingsTile(
+                  icon: Icons.payments_outlined,
+                  title: 'Preferred Currency',
+                  trailingText: _preferredCurrency,
+                  onTap: _changeCurrency,
+                ),
+                const SizedBox(height: 12),
+                _buildSettingsTile(
+                  icon: Icons.language_outlined,
+                  title: 'Language Preference',
+                  trailingText: _selectedLanguage,
+                  onTap: _changeLanguage,
+                ),
+                const SizedBox(height: 12),
+                _buildSettingsTile(
+                  icon: Icons.bookmark_border,
+                  title: 'Saved Destinations',
+                  trailingText: '4 locations',
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        backgroundColor: AppColors.warmCream,
+                        shape: const RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                        title: Text('Saved Destinations', style: AppStyles.titleSerif(fontSize: 18)),
+                        content: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: ['Kyoto, Japan', 'Amalfi Coast, Italy', 'Chamonix, France', 'Reykjavik, Iceland'].map((dest) {
+                            return Chip(
+                              label: Text(dest, style: AppStyles.bodySans(fontSize: 11)),
+                              backgroundColor: AppColors.softWhite,
+                              side: const BorderSide(color: AppColors.softSage),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
 
-            // Category: Travel Notifications
-            _buildSectionHeader('TRAVEL ALERTS'),
-            const SizedBox(height: 8),
-            _buildSwitchTile(
-              icon: Icons.notifications_active_outlined,
-              title: 'Budget Warnings',
-              value: _budgetReminders,
-              onChanged: (val) => setState(() => _budgetReminders = val),
-            ),
-            const SizedBox(height: 12),
-            _buildSwitchTile(
-              icon: Icons.notifications_none_outlined,
-              title: 'Flight Status Alerts',
-              value: _flightAlerts,
-              onChanged: (val) => setState(() => _flightAlerts = val),
-            ),
-            const SizedBox(height: 24),
+                // Category: Travel Notifications
+                _buildSectionHeader('TRAVEL ALERTS'),
+                const SizedBox(height: 8),
+                _buildSwitchTile(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Budget Warnings',
+                  value: _budgetReminders,
+                  onChanged: (val) => setState(() => _budgetReminders = val),
+                ),
+                const SizedBox(height: 12),
+                _buildSwitchTile(
+                  icon: Icons.notifications_none_outlined,
+                  title: 'Flight Status Alerts',
+                  value: _flightAlerts,
+                  onChanged: (val) => setState(() => _flightAlerts = val),
+                ),
+                const SizedBox(height: 24),
 
-            // Category: Privacy
-            _buildSectionHeader('PRIVACY & TELEMETRY'),
-            const SizedBox(height: 8),
-            _buildSwitchTile(
-              icon: Icons.public_outlined,
-              title: 'Share Journeys Publicly',
-              value: _sharePublicly,
-              onChanged: (val) => setState(() => _sharePublicly = val),
-            ),
-            const SizedBox(height: 12),
-            _buildSwitchTile(
-              icon: Icons.analytics_outlined,
-              title: 'Enable Local Telemetry',
-              value: _localTelemetry,
-              onChanged: (val) => setState(() => _localTelemetry = val),
-            ),
-            const SizedBox(height: 24),
+                // Category: Privacy
+                _buildSectionHeader('PRIVACY & TELEMETRY'),
+                const SizedBox(height: 8),
+                _buildSwitchTile(
+                  icon: Icons.public_outlined,
+                  title: 'Share Journeys Publicly',
+                  value: _sharePublicly,
+                  onChanged: (val) => setState(() => _sharePublicly = val),
+                ),
+                const SizedBox(height: 12),
+                _buildSwitchTile(
+                  icon: Icons.analytics_outlined,
+                  title: 'Enable Local Telemetry',
+                  value: _localTelemetry,
+                  onChanged: (val) => setState(() => _localTelemetry = val),
+                ),
+                const SizedBox(height: 24),
 
-            // Category: App Storage
-            _buildSectionHeader('STORAGE & CACHE'),
-            const SizedBox(height: 8),
-            _buildSettingsTile(
-              icon: Icons.cleaning_services_outlined,
-              title: 'Purge Temporary Cache',
-              trailingText: '0.8 MB',
-              onTap: _clearCache,
-            ),
-            const SizedBox(height: 24),
+                // Category: App Storage
+                _buildSectionHeader('STORAGE & CACHE'),
+                const SizedBox(height: 8),
+                _buildSettingsTile(
+                  icon: Icons.cleaning_services_outlined,
+                  title: 'Purge Temporary Cache',
+                  trailingText: '0.8 MB',
+                  onTap: _clearCache,
+                ),
+                const SizedBox(height: 24),
 
-            // Category: Account actions
-            _buildSectionHeader('ACCOUNT OPTIONS'),
-            const SizedBox(height: 8),
-            _buildActionTile(
-              icon: Icons.logout_outlined,
-              title: 'Sign Out Account',
-              color: AppColors.deepForest,
-              onTap: _onLogout,
+                // Category: Account actions
+                _buildSectionHeader('ACCOUNT OPTIONS'),
+                const SizedBox(height: 8),
+                _buildActionTile(
+                  icon: Icons.logout_outlined,
+                  title: 'Sign Out Account',
+                  color: AppColors.deepForest,
+                  onTap: _onLogout,
+                ),
+                const SizedBox(height: 12),
+                _buildActionTile(
+                  icon: Icons.delete_forever_outlined,
+                  title: 'Delete Account Permanently',
+                  color: AppColors.terracotta,
+                  onTap: _onDeleteAccount,
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            _buildActionTile(
-              icon: Icons.delete_forever_outlined,
-              title: 'Delete Account Permanently',
-              color: AppColors.terracotta,
-              onTap: _onDeleteAccount,
-            ),
-          ],
+          ),
         ),
       ),
     );

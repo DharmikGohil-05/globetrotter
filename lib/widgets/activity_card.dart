@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
@@ -40,17 +41,23 @@ class ActivityCard extends StatelessWidget {
         categoryBg = AppColors.sageGreen;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.softWhite,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ClipRRect(
         borderRadius: AppStyles.radiusLg,
-        boxShadow: AppStyles.shadowSoft,
-        border: Border.all(
-          color: AppColors.softSage.withOpacity(0.4),
-        ),
-      ),
-      child: Row(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.softWhite.withOpacity(0.65),
+              borderRadius: AppStyles.radiusLg,
+              border: Border.all(
+                color: AppColors.softWhite.withOpacity(0.55),
+                width: 1.5,
+              ),
+              boxShadow: AppStyles.shadowSoft,
+            ),
+            child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Activity Image Left Section
@@ -161,6 +168,9 @@ class ActivityCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  ),
+),
     );
   }
 }

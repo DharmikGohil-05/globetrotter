@@ -325,18 +325,46 @@ class _TripsScreenState extends State<TripsScreen> {
             Expanded(
               child: filteredTrips.isEmpty
                   ? _buildEmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: filteredTrips.length,
-                      itemBuilder: (context, index) {
-                        final trip = filteredTrips[index];
-                        return TripCard(
-                          trip: trip,
-                          onEdit: () => _editTrip(trip),
-                          onDelete: () => _deleteTrip(trip),
-                          onTap: () => _showJourneyOptions(context, trip),
-                        );
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final bool isWide = constraints.maxWidth > 700;
+                        if (isWide) {
+                          return GridView.builder(
+                            padding: const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 100.0),
+                            physics: const BouncingScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 20,
+                              mainAxisSpacing: 10,
+                              childAspectRatio: 1.15,
+                            ),
+                            itemCount: filteredTrips.length,
+                            itemBuilder: (context, index) {
+                              final trip = filteredTrips[index];
+                              return TripCard(
+                                trip: trip,
+                                onEdit: () => _editTrip(trip),
+                                onDelete: () => _deleteTrip(trip),
+                                onTap: () => _showJourneyOptions(context, trip),
+                              );
+                            },
+                          );
+                        } else {
+                          return ListView.builder(
+                            padding: const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 100.0),
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: filteredTrips.length,
+                            itemBuilder: (context, index) {
+                              final trip = filteredTrips[index];
+                              return TripCard(
+                                trip: trip,
+                                onEdit: () => _editTrip(trip),
+                                onDelete: () => _deleteTrip(trip),
+                                onTap: () => _showJourneyOptions(context, trip),
+                              );
+                            },
+                          );
+                        }
                       },
                     ),
             ),

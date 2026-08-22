@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
@@ -68,405 +69,501 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     double overallSpentPercentage = totalBudget > 0 ? (totalSpent / totalBudget).clamp(0.0, 1.0) : 0.0;
 
-    return Scaffold(
-      backgroundColor: AppColors.warmCream,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isLargeScreen = screenWidth > 780;
+
+    // Search Bar Widget
+    Widget searchBarWidget = ClipRRect(
+      borderRadius: AppStyles.radiusMd,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 50,
+          decoration: BoxDecoration(
+            color: AppColors.softWhite.withOpacity(0.65),
+            borderRadius: AppStyles.radiusMd,
+            border: Border.all(
+              color: AppColors.softWhite.withOpacity(0.55),
+              width: 1.5,
+            ),
+            boxShadow: AppStyles.shadowSoft,
+          ),
+          child: Row(
             children: [
-              // Editorial Greeting Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'GOOD MORNING,',
-                        style: AppStyles.bodySans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.mutedGray,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'EXPLORER.',
-                        style: AppStyles.titleSerif(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.deepForest,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const GlobeTrotterLogo(
-                    showText: false,
-                    iconSize: 36,
-                  ),
-                ],
+              const Icon(
+                Icons.search,
+                color: AppColors.mutedGray,
+                size: 20,
               ),
-              const SizedBox(height: 20),
-
-              // Minimal Search Bar
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                height: 50,
-                decoration: BoxDecoration(
-                  color: AppColors.softWhite,
-                  borderRadius: AppStyles.radiusMd,
-                  border: Border.all(
-                    color: AppColors.softSage.withOpacity(0.5),
-                    width: 1,
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Where will you go next?',
+                    hintStyle: AppStyles.bodySans(
+                      color: AppColors.mutedGray.withOpacity(0.6),
+                      fontSize: 14,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
                   ),
-                  boxShadow: AppStyles.shadowSoft,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.search,
-                      color: AppColors.mutedGray,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Where will you go next?',
-                          hintStyle: AppStyles.bodySans(
-                            color: AppColors.mutedGray.withOpacity(0.6),
-                            fontSize: 14,
-                          ),
-                          border: InputBorder.none,
-                          isDense: true,
-                        ),
-                        style: AppStyles.bodySans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Upcoming Trip Section
-              if (upcomingTrip != null) ...[
-                Text(
-                  'UPCOMING TRIP',
                   style: AppStyles.bodySans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.mutedGray,
-                    letterSpacing: 1.5,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 10),
-                GestureDetector(
-                  onTap: () => _showJourneyOptions(context, upcomingTrip!),
-                  child: Container(
-                    height: 220,
-                    decoration: BoxDecoration(
-                      borderRadius: AppStyles.radiusLg,
-                      boxShadow: AppStyles.shadowMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // Upcoming Trip Card
+    Widget? upcomingTripWidget;
+    if (upcomingTrip != null) {
+      upcomingTripWidget = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'UPCOMING TRIP',
+            style: AppStyles.bodySans(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: AppColors.mutedGray,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () => _showJourneyOptions(context, upcomingTrip!),
+            child: Container(
+              height: 240,
+              decoration: BoxDecoration(
+                borderRadius: AppStyles.radiusLg,
+                boxShadow: AppStyles.shadowMedium,
+              ),
+              child: ClipRRect(
+                borderRadius: AppStyles.radiusLg,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      upcomingTrip.imagePath,
+                      fit: BoxFit.cover,
                     ),
-                    child: ClipRRect(
-                      borderRadius: AppStyles.radiusLg,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Destination photo
-                          Image.asset(
-                            upcomingTrip.imagePath,
-                            fit: BoxFit.cover,
-                          ),
-                          // Dark gradient overlay
-                          Container(
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.black.withOpacity(0.25),
+                            Colors.black.withOpacity(0.05),
+                            Colors.black.withOpacity(0.35),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 12,
+                      left: 12,
+                      right: 12,
+                      child: ClipRRect(
+                        borderRadius: AppStyles.radiusMd,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.black.withOpacity(0.2),
-                                  Colors.black.withOpacity(0.5),
-                                ],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
+                              color: AppColors.softWhite.withOpacity(0.65),
+                              borderRadius: AppStyles.radiusMd,
+                              border: Border.all(
+                                color: AppColors.softWhite.withOpacity(0.55),
+                                width: 1.2,
                               ),
                             ),
-                          ),
-                          // Details overlay
-                          Padding(
-                            padding: const EdgeInsets.all(20.0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   upcomingTrip.destination.toUpperCase(),
                                   style: AppStyles.bodySans(
-                                    fontSize: 10,
+                                    fontSize: 9,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.softSage,
+                                    color: AppColors.sageGreen,
                                     letterSpacing: 1.5,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 2),
                                 Text(
                                   upcomingTrip.name,
                                   style: AppStyles.titleSerif(
-                                    fontSize: 26,
-                                    color: AppColors.softWhite,
+                                    fontSize: 20,
+                                    color: AppColors.deepForest,
                                   ),
                                 ),
-                                const SizedBox(height: 16),
-                                
-                                // Days Left & Budget Progress Row
+                                const SizedBox(height: 10),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '${upcomingTrip.durationInDays} Days • ${upcomingTrip.stopsCount} Stops',
                                       style: AppStyles.bodySans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.softWhite.withOpacity(0.9),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.deepCharcoal.withOpacity(0.8),
                                       ),
                                     ),
                                     Text(
-                                      'Budget Progress: ${(upcomingTrip.progressPercentage * 100).toStringAsFixed(0)}%',
+                                      'Budget: ${(upcomingTrip.progressPercentage * 100).toStringAsFixed(0)}%',
                                       style: AppStyles.bodySans(
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.softWhite.withOpacity(0.9),
+                                        color: AppColors.deepCharcoal.withOpacity(0.8),
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
-                                
-                                // Clean minimalist progress bar
+                                const SizedBox(height: 6),
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(3),
                                   child: LinearProgressIndicator(
                                     value: upcomingTrip.progressPercentage,
                                     minHeight: 4,
-                                    backgroundColor: AppColors.softWhite.withOpacity(0.25),
-                                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.softWhite),
+                                    backgroundColor: AppColors.softSage.withOpacity(0.3),
+                                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.sageGreen),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-              ],
-
-              // Quick Actions Section
-              Text(
-                'QUICK ACTIONS',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              
-              // Action Grid Layout
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                childAspectRatio: 1.6,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                children: [
-                  _buildActionCard(
-                    icon: Icons.add_circle_outline,
-                    title: 'Plan New Trip',
-                    color: AppColors.softSage.withOpacity(0.3),
-                    textColor: AppColors.deepForest,
-                    onTap: widget.onTriggerPlanNewTrip,
-                  ),
-                  _buildActionCard(
-                    icon: Icons.travel_explore_outlined,
-                    title: 'Explore',
-                    color: AppColors.softWhite,
-                    textColor: AppColors.deepCharcoal,
-                    onTap: () => widget.onNavigateToTab(2), // Switch to Explore
-                  ),
-                  _buildActionCard(
-                    icon: Icons.card_travel_outlined,
-                    title: 'My Trips',
-                    color: AppColors.softWhite,
-                    textColor: AppColors.deepCharcoal,
-                    onTap: () => widget.onNavigateToTab(1), // Switch to Trips list
-                  ),
-                  _buildActionCard(
-                    icon: Icons.pie_chart_outline_outlined,
-                    title: 'Budget Summary',
-                    color: AppColors.softWhite,
-                    textColor: AppColors.deepCharcoal,
-                    onTap: () {
-                      final activeTrip = upcomingTrip ?? (trips.isNotEmpty ? trips.first : null);
-                      if (activeTrip == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Please plan a journey first to view budget logs.',
-                              style: AppStyles.bodySans(color: AppColors.softWhite),
-                            ),
-                            backgroundColor: AppColors.terracotta,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
-                          ),
-                        );
-                        return;
-                      }
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => BudgetBreakdownScreen(tripId: activeTrip.id),
                         ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-
-              // Recommended For You Section
-              Text(
-                'RECOMMENDED FOR YOU',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              
-              // Recommended scrollable carousel
-              SizedBox(
-                height: 250,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: _storageService.recommendedDestinations.length,
-                  itemBuilder: (context, index) {
-                    final dest = _storageService.recommendedDestinations[index];
-                    return DestinationCard(
-                      destination: dest,
-                      onTap: () {
-                        // Quick details dialog
-                        _showDestinationDetails(dest);
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Budget Highlight Section
-              Text(
-                'BUDGET HIGHLIGHT',
-                style: AppStyles.bodySans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              
-              // Elegant Budget summary card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.softWhite,
-                  borderRadius: AppStyles.radiusLg,
-                  boxShadow: AppStyles.shadowSoft,
-                  border: Border.all(
-                    color: AppColors.softSage.withOpacity(0.4),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    // Circular progress chart
-                    SizedBox(
-                      width: 70,
-                      height: 70,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CircularProgressIndicator(
-                            value: overallSpentPercentage,
-                            strokeWidth: 6,
-                            backgroundColor: AppColors.softSage.withOpacity(0.5),
-                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.sageGreen),
-                          ),
-                          Center(
-                            child: Text(
-                              '${(overallSpentPercentage * 100).toStringAsFixed(0)}%',
-                              style: AppStyles.bodySans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.deepForest,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 24),
-                    
-                    // Budget figures
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'AGGREGATE SPEND',
-                            style: AppStyles.bodySans(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.mutedGray,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '\$${totalSpent.toStringAsFixed(0)} spent',
-                            style: AppStyles.titleSerif(
-                              fontSize: 20,
-                              color: AppColors.deepForest,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'out of \$${totalBudget.toStringAsFixed(0)} total budget',
-                            style: AppStyles.bodySans(
-                              fontSize: 12,
-                              color: AppColors.mutedGray,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Quick Actions Grid
+    Widget quickActionsWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'QUICK ACTIONS',
+          style: AppStyles.bodySans(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: AppColors.mutedGray,
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(height: 10),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          childAspectRatio: 1.6,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          children: [
+            _buildActionCard(
+              icon: Icons.add_circle_outline,
+              title: 'Plan New Trip',
+              color: AppColors.softSage.withOpacity(0.3),
+              textColor: AppColors.deepForest,
+              onTap: widget.onTriggerPlanNewTrip,
+            ),
+            _buildActionCard(
+              icon: Icons.travel_explore_outlined,
+              title: 'Explore',
+              color: AppColors.softWhite,
+              textColor: AppColors.deepCharcoal,
+              onTap: () => widget.onNavigateToTab(2),
+            ),
+            _buildActionCard(
+              icon: Icons.card_travel_outlined,
+              title: 'My Trips',
+              color: AppColors.softWhite,
+              textColor: AppColors.deepCharcoal,
+              onTap: () => widget.onNavigateToTab(1),
+            ),
+            _buildActionCard(
+              icon: Icons.pie_chart_outline_outlined,
+              title: 'Budget Summary',
+              color: AppColors.softWhite,
+              textColor: AppColors.deepCharcoal,
+              onTap: () {
+                final activeTrip = upcomingTrip ?? (trips.isNotEmpty ? trips.first : null);
+                if (activeTrip == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Please plan a journey first to view budget logs.',
+                        style: AppStyles.bodySans(color: AppColors.softWhite),
+                      ),
+                      backgroundColor: AppColors.terracotta,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => BudgetBreakdownScreen(tripId: activeTrip.id),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+
+    // Recommended Carousel
+    Widget recommendedWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'RECOMMENDED FOR YOU',
+          style: AppStyles.bodySans(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: AppColors.mutedGray,
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 250,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: _storageService.recommendedDestinations.length,
+            itemBuilder: (context, index) {
+              final dest = _storageService.recommendedDestinations[index];
+              return DestinationCard(
+                destination: dest,
+                onTap: () => _showDestinationDetails(dest),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+
+    // Budget Highlight Card
+    Widget budgetHighlightWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'BUDGET HIGHLIGHT',
+          style: AppStyles.bodySans(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: AppColors.mutedGray,
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.softWhite,
+            borderRadius: AppStyles.radiusLg,
+            boxShadow: AppStyles.shadowSoft,
+            border: Border.all(
+              color: AppColors.softSage.withOpacity(0.4),
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 70,
+                height: 70,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: overallSpentPercentage,
+                      strokeWidth: 6,
+                      backgroundColor: AppColors.softSage.withOpacity(0.5),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.sageGreen),
+                    ),
+                    Center(
+                      child: Text(
+                        '${(overallSpentPercentage * 100).toStringAsFixed(0)}%',
+                        style: AppStyles.bodySans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deepForest,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AGGREGATE SPEND',
+                      style: AppStyles.bodySans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.mutedGray,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '\$${totalSpent.toStringAsFixed(0)} spent',
+                      style: AppStyles.titleSerif(
+                        fontSize: 20,
+                        color: AppColors.deepForest,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'out of \$${totalBudget.toStringAsFixed(0)} total budget',
+                      style: AppStyles.bodySans(
+                        fontSize: 12,
+                        color: AppColors.mutedGray,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
+          ),
+        ),
+      ],
+    );
+
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.warmCream,
+              Color(0xFFF4ECE2),
+              Color(0xFFE4EDE5),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 1200),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Editorial Greeting Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'GOOD MORNING,',
+                              style: AppStyles.bodySans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.mutedGray,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'EXPLORER.',
+                              style: AppStyles.titleSerif(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.deepForest,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const GlobeTrotterLogo(
+                          showText: false,
+                          iconSize: 36,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Responsive web split structure
+                    if (isLargeScreen) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Left Column
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                searchBarWidget,
+                                const SizedBox(height: 28),
+                                if (upcomingTripWidget != null) ...[
+                                  upcomingTripWidget,
+                                  const SizedBox(height: 28),
+                                ],
+                                recommendedWidget,
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 32),
+                          // Right Column
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                quickActionsWidget,
+                                const SizedBox(height: 28),
+                                budgetHighlightWidget,
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      // Mobile vertical single-column
+                      searchBarWidget,
+                      const SizedBox(height: 28),
+                      if (upcomingTripWidget != null) ...[
+                        upcomingTripWidget,
+                        const SizedBox(height: 28),
+                      ],
+                      quickActionsWidget,
+                      const SizedBox(height: 28),
+                      recommendedWidget,
+                      const SizedBox(height: 28),
+                      budgetHighlightWidget,
+                    ],
+                    const SizedBox(height: 100), // Space for floating glass nav bar
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

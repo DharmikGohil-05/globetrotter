@@ -63,7 +63,13 @@ class DestinationCard extends StatelessWidget {
                         horizontal: 12,
                         vertical: 10,
                       ),
-                      color: AppColors.softWhite.withOpacity(0.85),
+                      decoration: BoxDecoration(
+                        color: AppColors.softWhite.withOpacity(0.65),
+                        border: Border.all(
+                          color: AppColors.softWhite.withOpacity(0.55),
+                          width: 1.2,
+                        ),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
