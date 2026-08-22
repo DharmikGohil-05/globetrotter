@@ -319,7 +319,7 @@ class _ItineraryBuilderScreenState extends State<ItineraryBuilderScreen> {
                         itemCount: trip.stops.length,
                         itemBuilder: (context, index) {
                           final stop = trip.stops[index];
-                          return ReorderableDelayDragStartListener(
+                          return ReorderableDelayedDragStartListener(
                             key: ValueKey(stop.id),
                             index: index,
                             child: TimelineItemWidget(
