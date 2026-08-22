@@ -5,6 +5,7 @@ import '../models/trip.dart';
 import '../services/storage_service.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/add_trip_bottom_sheet.dart';
+import 'itinerary_builder_screen.dart';
 
 class TripsScreen extends StatefulWidget {
   final VoidCallback onTriggerPlanNewTrip;
@@ -196,6 +197,13 @@ class _TripsScreenState extends State<TripsScreen> {
                           trip: trip,
                           onEdit: () => _editTrip(trip),
                           onDelete: () => _deleteTrip(trip),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ItineraryBuilderScreen(tripId: trip.id),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

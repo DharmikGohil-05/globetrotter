@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import '../models/trip.dart';
+import '../models/stop.dart';
+import '../models/activity.dart';
 import '../models/destination.dart';
 
 class StorageService extends ChangeNotifier {
@@ -53,40 +58,206 @@ class StorageService extends ChangeNotifier {
     ),
   ];
 
-  void _loadInitialData() {
-    // Add default mock trips so the app opens with data
+  // Available Cities for search
+  final List<Map<String, dynamic>> availableCities = [
+    {'name': 'Amalfi Coast', 'country': 'Italy', 'cost': r'$$$', 'popularity': 'Popular', 'region': 'Europe', 'image': 'assets/images/amalfi.png'},
+    {'name': 'Kyoto', 'country': 'Japan', 'cost': r'$$', 'popularity': 'Highly Visited', 'region': 'Asia', 'image': 'assets/images/kyoto.png'},
+    {'name': 'Chamonix', 'country': 'France', 'cost': r'$$$', 'popularity': 'Seasonal Peak', 'region': 'Europe', 'image': 'assets/images/chamonix.png'},
+    {'name': 'Reykjavik', 'country': 'Iceland', 'cost': r'$$$', 'popularity': 'Trending', 'region': 'Nordics', 'image': 'assets/images/reykjavik.png'},
+    {'name': 'Paris', 'country': 'France', 'cost': r'$$$', 'popularity': 'Iconic', 'region': 'Europe', 'image': 'assets/images/auth_bg.png'},
+    {'name': 'Tokyo', 'country': 'Japan', 'cost': r'$$', 'popularity': 'High Energy', 'region': 'Asia', 'image': 'assets/images/splash_bg.png'},
+  ];
+
+  // Available Activities for search
+  final List<Map<String, dynamic>> availableActivities = [
+    {'name': 'Louvre Museum Tour', 'desc': 'Explore legendary art exhibits including Mona Lisa with an editorial guide.', 'duration': 3.0, 'cost': 80.0, 'category': 'Culture', 'image': 'assets/images/auth_bg.png'},
+    {'name': 'Seine River Sunset Cruise', 'desc': 'Sail past historic Parisian monuments while enjoying champagne.', 'duration': 2.0, 'cost': 45.0, 'category': 'Sightseeing', 'image': 'assets/images/splash_bg.png'},
+    {'name': 'Positano Cliffside Dinner', 'desc': 'Indulge in organic Italian seafood overlooking the Positano bay lights.', 'duration': 3.0, 'cost': 150.0, 'category': 'Food', 'image': 'assets/images/amalfi.png'},
+    {'name': 'Path of the Gods Trekking', 'desc': 'Hike along breathtaking mountain paths high above the Amalfi Coast.', 'duration': 5.0, 'cost': 50.0, 'category': 'Adventure', 'image': 'assets/images/chamonix.png'},
+    {'name': 'Sagano Bamboo Forest Walk', 'desc': 'Meditate under towering green stalks in Arashiyama garden.', 'duration': 2.0, 'cost': 30.0, 'category': 'Sightseeing', 'image': 'assets/images/kyoto.png'},
+    {'name': 'Traditional Tea Ceremony', 'desc': 'Participate in a serene powdered matcha host ceremony inside a historical teahouse.', 'duration': 2.0, 'cost': 120.0, 'category': 'Culture', 'image': 'assets/images/kyoto.png'},
+    {'name': 'Blue Lagoon Soak', 'desc': 'Relax in mineral-rich, warm volcanic pool water inside Reykjavik lava fields.', 'duration': 4.0, 'cost': 95.0, 'category': 'Adventure', 'image': 'assets/images/reykjavik.png'},
+    {'name': 'Icelandic Culinary Tour', 'desc': 'Sample organic cured meats, sourdough, and local dairy creations.', 'duration': 3.0, 'cost': 110.0, 'category': 'Food', 'image': 'assets/images/reykjavik.png'},
+  ];
+
+  // File system database helpers
+  Future<File> _getDatabaseFile() async {
+    final directory = await getApplicationDocumentsDirectory();
+    return File('${directory.path}/globetrotter_db.json');
+  }
+
+  Future<void> _saveToDatabase() async {
+    try {
+      final file = await _getDatabaseFile();
+      final jsonList = _trips.map((t) => t.toJson()).toList();
+      await file.writeAsString(jsonEncode(jsonList));
+    } catch (e) {
+      debugPrint('Database write error: $e');
+    }
+  }
+
+  Future<void> _loadInitialData() async {
+    try {
+      final file = await _getDatabaseFile();
+      if (await file.exists()) {
+        final content = await file.readAsString();
+        if (content.isNotEmpty) {
+          final List<dynamic> jsonList = jsonDecode(content);
+          _trips.clear();
+          for (var item in jsonList) {
+            _trips.add(Trip.fromJson(item));
+          }
+          _sortTrips();
+          notifyListeners();
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Database read error: $e');
+    }
+
+    // Fallback: Populate default mock trips and save
+    _populateDefaultTrips();
+    await _saveToDatabase();
+  }
+
+  void _populateDefaultTrips() {
+    _trips.clear();
+    
+    final t1Start = DateTime.now().add(const Duration(days: 45));
+    final t1End = DateTime.now().add(const Duration(days: 57));
+    
+    final t2Start = DateTime.now().subtract(const Duration(days: 120));
+    final t2End = DateTime.now().subtract(const Duration(days: 110));
+
     _trips.addAll([
       Trip(
         id: 'trip_1',
         name: 'Mediterranean Summer',
         destination: 'Amalfi Coast, Italy',
-        startDate: DateTime.now().add(const Duration(days: 45)),
-        endDate: DateTime.now().add(const Duration(days: 57)),
-        stopsCount: 4,
-        budget: 4500.0,
-        spent: 1250.0,
+        startDate: t1Start,
+        endDate: t1End,
+        budget: 6500.0,
+        spent: 325.0,
         imagePath: 'assets/images/amalfi.png',
+        description: 'A luxurious journey encompassing Parisian art collections and the scenic shores of the Amalfi Coast.',
+        stops: [
+          Stop(
+            id: 'stop_1_1',
+            cityName: 'Paris',
+            country: 'France',
+            startDate: t1Start,
+            endDate: t1Start.add(const Duration(days: 4)),
+            imagePath: 'assets/images/auth_bg.png',
+            activities: [
+              Activity(
+                id: 'act_1_1_1',
+                name: 'Louvre Museum Tour',
+                description: 'Explore legendary art exhibits including Mona Lisa with an editorial guide.',
+                durationHours: 3.0,
+                cost: 80.0,
+                imagePath: 'assets/images/auth_bg.png',
+                category: 'Culture',
+              ),
+              Activity(
+                id: 'act_1_1_2',
+                name: 'Seine River Sunset Cruise',
+                description: 'Sail past historic Parisian monuments while enjoying champagne.',
+                durationHours: 2.0,
+                cost: 45.0,
+                imagePath: 'assets/images/splash_bg.png',
+                category: 'Sightseeing',
+              ),
+            ],
+          ),
+          Stop(
+            id: 'stop_1_2',
+            cityName: 'Amalfi Coast',
+            country: 'Italy',
+            startDate: t1Start.add(const Duration(days: 4)),
+            endDate: t1End,
+            imagePath: 'assets/images/amalfi.png',
+            activities: [
+              Activity(
+                id: 'act_1_2_1',
+                name: 'Positano Cliffside Dinner',
+                description: 'Indulge in organic Italian seafood overlooking the Positano bay lights.',
+                durationHours: 3.0,
+                cost: 150.0,
+                imagePath: 'assets/images/amalfi.png',
+                category: 'Food',
+              ),
+              Activity(
+                id: 'act_1_2_2',
+                name: 'Path of the Gods Trekking',
+                description: 'Hike along breathtaking mountain paths high above the Amalfi Coast.',
+                durationHours: 5.0,
+                cost: 50.0,
+                imagePath: 'assets/images/chamonix.png',
+                category: 'Adventure',
+              ),
+            ],
+          ),
+        ],
       ),
       Trip(
         id: 'trip_2',
         name: 'Spring Cherry Blossoms',
         destination: 'Kyoto, Japan',
-        startDate: DateTime.now().subtract(const Duration(days: 120)),
-        endDate: DateTime.now().subtract(const Duration(days: 110)),
-        stopsCount: 3,
-        budget: 3200.0,
-        spent: 3180.0,
+        startDate: t2Start,
+        endDate: t2End,
+        budget: 4200.0,
+        spent: 350.0,
         imagePath: 'assets/images/kyoto.png',
+        description: 'An elegant immersion into traditional Japanese teahouses, zen gardens, and cherry blossom walking paths.',
+        stops: [
+          Stop(
+            id: 'stop_2_1',
+            cityName: 'Kyoto',
+            country: 'Japan',
+            startDate: t2Start,
+            endDate: t2End,
+            imagePath: 'assets/images/kyoto.png',
+            activities: [
+              Activity(
+                id: 'act_2_1_1',
+                name: 'Sagano Bamboo Forest Walk',
+                description: 'Meditate under towering green stalks in Arashiyama garden.',
+                durationHours: 2.0,
+                cost: 30.0,
+                imagePath: 'assets/images/kyoto.png',
+                category: 'Sightseeing',
+              ),
+              Activity(
+                id: 'act_2_1_2',
+                name: 'Traditional Tea Ceremony',
+                description: 'Participate in a serene powdered matcha host ceremony inside a historical teahouse.',
+                durationHours: 2.0,
+                cost: 120.0,
+                imagePath: 'assets/images/kyoto.png',
+                category: 'Culture',
+              ),
+              Activity(
+                id: 'act_2_1_3',
+                name: 'Gion District Dinner',
+                description: 'Experience an authentic multi-course Kaiseki culinary journey in Gion.',
+                durationHours: 3.0,
+                cost: 200.0,
+                imagePath: 'assets/images/splash_bg.png',
+                category: 'Food',
+              ),
+            ],
+          ),
+        ],
       ),
     ]);
+    _sortTrips();
+    notifyListeners();
   }
 
   // Authentication Mock Operations
   Future<bool> login(String email, String password) async {
-    // Simulate API request delay
     await Future.delayed(const Duration(milliseconds: 1200));
-    
-    // Very simple check - accept anything with a minimum length
     if (email.contains('@') && password.length >= 6) {
       _isLoggedIn = true;
       _currentUserEmail = email;
@@ -114,29 +285,145 @@ class StorageService extends ChangeNotifier {
   }
 
   // CRUD Operations on Trips
-  void addTrip(Trip trip) {
+  Future<void> addTrip(Trip trip) async {
     _trips.add(trip);
-    // Sort upcoming trips to be chronological, and past trips to be reverse chronological
     _sortTrips();
+    await _saveToDatabase();
     notifyListeners();
   }
 
-  void updateTrip(Trip updatedTrip) {
+  Future<void> updateTrip(Trip updatedTrip) async {
     final index = _trips.indexWhere((t) => t.id == updatedTrip.id);
     if (index != -1) {
       _trips[index] = updatedTrip;
       _sortTrips();
+      await _saveToDatabase();
       notifyListeners();
     }
   }
 
-  void deleteTrip(String id) {
+  Future<void> deleteTrip(String id) async {
     _trips.removeWhere((t) => t.id == id);
+    await _saveToDatabase();
     notifyListeners();
   }
 
   void _sortTrips() {
     _trips.sort((a, b) => a.startDate.compareTo(b.startDate));
+  }
+
+  // CRUD Operations on Stops (Nested inside a Trip)
+  Future<void> addStopToTrip(String tripId, Stop stop) async {
+    final index = _trips.indexWhere((t) => t.id == tripId);
+    if (index != -1) {
+      final trip = _trips[index];
+      final List<Stop> updatedStops = List.from(trip.stops)..add(stop);
+      
+      // Sort stops chronologically
+      updatedStops.sort((a, b) => a.startDate.compareTo(b.startDate));
+      
+      _trips[index] = trip.copyWith(stops: updatedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateStopInTrip(String tripId, Stop updatedStop) async {
+    final index = _trips.indexWhere((t) => t.id == tripId);
+    if (index != -1) {
+      final trip = _trips[index];
+      final List<Stop> updatedStops = trip.stops.map((stop) {
+        return stop.id == updatedStop.id ? updatedStop : stop;
+      }).toList();
+
+      updatedStops.sort((a, b) => a.startDate.compareTo(b.startDate));
+      
+      _trips[index] = trip.copyWith(stops: updatedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteStopFromTrip(String tripId, String stopId) async {
+    final index = _trips.indexWhere((t) => t.id == tripId);
+    if (index != -1) {
+      final trip = _trips[index];
+      final List<Stop> updatedStops = trip.stops.where((stop) => stop.id != stopId).toList();
+      
+      _trips[index] = trip.copyWith(stops: updatedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
+  }
+
+  Future<void> reorderStopsInTrip(String tripId, int oldIndex, int newIndex) async {
+    final index = _trips.indexWhere((t) => t.id == tripId);
+    if (index != -1) {
+      final trip = _trips[index];
+      final List<Stop> updatedStops = List.from(trip.stops);
+      
+      if (oldIndex < newIndex) {
+        newIndex -= 1;
+      }
+      final Stop stop = updatedStops.removeAt(oldIndex);
+      updatedStops.insert(newIndex, stop);
+      
+      // Dynamically adjust dates based on order to maintain logical chronology
+      // We take the start date of the trip and space each stop by e.g. 5 days or keep their relative duration
+      DateTime currentStart = trip.startDate;
+      final List<Stop> adjustedStops = [];
+      for (var s in updatedStops) {
+        final duration = s.endDate.difference(s.startDate);
+        final nextStart = currentStart;
+        final nextEnd = currentStart.add(duration);
+        adjustedStops.add(s.copyWith(
+          startDate: nextStart,
+          endDate: nextEnd,
+        ));
+        currentStart = nextEnd.add(const Duration(days: 1)); // 1 day travel gap
+      }
+
+      _trips[index] = trip.copyWith(stops: adjustedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
+  }
+
+  // CRUD Operations on Activities (Nested inside a Stop of a Trip)
+  Future<void> addActivityToStop(String tripId, String stopId, Activity activity) async {
+    final tripIndex = _trips.indexWhere((t) => t.id == tripId);
+    if (tripIndex != -1) {
+      final trip = _trips[tripIndex];
+      final List<Stop> updatedStops = trip.stops.map((stop) {
+        if (stop.id == stopId) {
+          final List<Activity> updatedActivities = List.from(stop.activities)..add(activity);
+          return stop.copyWith(activities: updatedActivities);
+        }
+        return stop;
+      }).toList();
+
+      _trips[tripIndex] = trip.copyWith(stops: updatedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteActivityFromStop(String tripId, String stopId, String activityId) async {
+    final tripIndex = _trips.indexWhere((t) => t.id == tripId);
+    if (tripIndex != -1) {
+      final trip = _trips[tripIndex];
+      final List<Stop> updatedStops = trip.stops.map((stop) {
+        if (stop.id == stopId) {
+          final List<Activity> updatedActivities = stop.activities.where((act) => act.id != activityId).toList();
+          return stop.copyWith(activities: updatedActivities);
+        }
+        return stop;
+      }).toList();
+
+      _trips[tripIndex] = trip.copyWith(stops: updatedStops);
+      await _saveToDatabase();
+      notifyListeners();
+    }
   }
 
   // Helper to pick default cover photos based on destination text match

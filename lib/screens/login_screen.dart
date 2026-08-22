@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/styles.dart';
 import '../services/storage_service.dart';
+import '../widgets/brand_logo.dart';
 import 'main_navigation.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -148,14 +149,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 40),
-                  // App branding placeholder
-                  Text(
-                    'GLOBETROTTER',
-                    style: AppStyles.titleSerif(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.deepForest,
-                    ),
+                  const GlobeTrotterLogo(
+                    fontSize: 22,
+                    iconSize: 32,
                   ),
                   const SizedBox(height: 8),
                   Text(

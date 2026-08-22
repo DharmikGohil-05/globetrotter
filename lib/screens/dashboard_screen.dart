@@ -4,6 +4,8 @@ import '../constants/styles.dart';
 import '../models/trip.dart';
 import '../models/destination.dart';
 import '../services/storage_service.dart';
+import '../widgets/brand_logo.dart';
+import 'itinerary_builder_screen.dart';
 import '../widgets/destination_card.dart';
 import '../widgets/add_trip_bottom_sheet.dart';
 
@@ -72,24 +74,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Editorial Greeting
-              Text(
-                'GOOD MORNING,',
-                style: AppStyles.bodySans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedGray,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'EXPLORER.',
-                style: AppStyles.titleSerif(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.deepForest,
-                ),
+              // Editorial Greeting Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'GOOD MORNING,',
+                        style: AppStyles.bodySans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mutedGray,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'EXPLORER.',
+                        style: AppStyles.titleSerif(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.deepForest,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const GlobeTrotterLogo(
+                    showText: false,
+                    iconSize: 36,
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
 
@@ -149,7 +166,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 10),
                 GestureDetector(
-                  onTap: () => widget.onNavigateToTab(1), // Switch to Trips tab
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ItineraryBuilderScreen(tripId: upcomingTrip!.id),
+                      ),
+                    );
+                  },
                   child: Container(
                     height: 220,
                     decoration: BoxDecoration(

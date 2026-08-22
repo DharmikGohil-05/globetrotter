@@ -7,6 +7,8 @@ import '../widgets/add_trip_bottom_sheet.dart';
 import 'dashboard_screen.dart';
 import 'trips_screen.dart';
 import 'login_screen.dart';
+import 'create_trip_screen.dart';
+import 'city_search_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({Key? key}) : super(key: key);
@@ -19,30 +21,10 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   final StorageService _storageService = StorageService();
 
-  // Trigger adding a trip bottom sheet
+  // Route to full-screen creation view
   void _showPlanNewTripSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return AddTripBottomSheet(
-          onSave: (newTrip) {
-            _storageService.addTrip(newTrip);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Journey to "${newTrip.destination}" created!',
-                  style: AppStyles.bodySans(color: AppColors.softWhite),
-                ),
-                backgroundColor: AppColors.success,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: AppStyles.radiusMd),
-              ),
-            );
-          },
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const CreateTripScreen()),
     );
   }
 
@@ -218,7 +200,7 @@ class _MainNavigationState extends State<MainNavigation> {
         );
         break;
       case 2:
-        activeScreen = _buildExploreStub();
+        activeScreen = const CitySearchScreen();
         break;
       case 3:
         activeScreen = _buildProfileStub();

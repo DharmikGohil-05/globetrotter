@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
-import '../constants/styles.dart';
+import '../widgets/brand_logo.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -95,28 +95,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   children: [
                     const Spacer(),
                     
-                    // Simple wordmark brand placeholder
-                    Text(
-                      'G L O B E T R O T T E R',
-                      style: AppStyles.titleSerif(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.softWhite,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    
-                    // Editorial tagline
-                    Text(
-                      'Curate your paths. Wander beautifully.',
-                      style: AppStyles.bodySans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w300,
-                        color: AppColors.softSage,
-                        letterSpacing: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
+                    GlobeTrotterLogo(
+                      color: AppColors.softWhite,
+                      horizontal: false,
+                      iconSize: 56,
+                      fontSize: 24,
                     ),
                     
                     const Spacer(),
