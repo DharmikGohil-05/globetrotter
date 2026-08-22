@@ -6,6 +6,8 @@ import '../services/storage_service.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/add_trip_bottom_sheet.dart';
 import 'itinerary_builder_screen.dart';
+import 'itinerary_view_screen.dart';
+import 'budget_breakdown_screen.dart';
 
 class TripsScreen extends StatefulWidget {
   final VoidCallback onTriggerPlanNewTrip;
@@ -63,6 +65,142 @@ class _TripsScreenState extends State<TripsScreen> {
           },
         );
       },
+    );
+  }
+
+  void _showJourneyOptions(BuildContext context, Trip trip) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.warmCream,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'JOURNEY PATHWAYS',
+                style: AppStyles.bodySans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.mutedGray,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                trip.name,
+                style: AppStyles.titleSerif(fontSize: 22, color: AppColors.deepForest),
+              ),
+              const SizedBox(height: 20),
+              
+              // 1. View Journal
+              _buildOptionTile(
+                icon: Icons.splitscreen_outlined,
+                title: 'View Day-by-Day Journal',
+                subtitle: 'Read-only editorial travel timeline',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ItineraryViewScreen(tripId: trip.id),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              
+              // 2. Edit stops
+              _buildOptionTile(
+                icon: Icons.map_outlined,
+                title: 'Edit Stops & Timeline',
+                subtitle: 'Reorder destinations and daily activities',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ItineraryBuilderScreen(tripId: trip.id),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              
+              // 3. Financial breakdown
+              _buildOptionTile(
+                icon: Icons.pie_chart_outline_outlined,
+                title: 'Financial Breakdown',
+                subtitle: 'Estimated cost analysis and daily graphs',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => BudgetBreakdownScreen(tripId: trip.id),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildOptionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.softWhite,
+          borderRadius: AppStyles.radiusMd,
+          border: Border.all(color: AppColors.softSage.withOpacity(0.4)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: AppColors.softSage,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.deepForest, size: 18),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppStyles.bodySans(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppStyles.bodySans(fontSize: 12, color: AppColors.mutedGray),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.sageGreen),
+          ],
+        ),
+      ),
     );
   }
 
@@ -197,13 +335,7 @@ class _TripsScreenState extends State<TripsScreen> {
                           trip: trip,
                           onEdit: () => _editTrip(trip),
                           onDelete: () => _deleteTrip(trip),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ItineraryBuilderScreen(tripId: trip.id),
-                              ),
-                            );
-                          },
+                          onTap: () => _showJourneyOptions(context, trip),
                         );
                       },
                     ),

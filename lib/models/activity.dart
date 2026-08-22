@@ -6,6 +6,8 @@ class Activity {
   final double cost;
   final String imagePath;
   final String category; // Sightseeing, Food, Adventure, Culture
+  final String timeString; // e.g. '09:00'
+  final String expenseCategory; // Transport, Stay, Activities, Meals
 
   Activity({
     required this.id,
@@ -15,6 +17,8 @@ class Activity {
     required this.cost,
     required this.imagePath,
     required this.category,
+    this.timeString = '09:00',
+    this.expenseCategory = 'Activities',
   });
 
   Map<String, dynamic> toJson() {
@@ -26,6 +30,8 @@ class Activity {
       'cost': cost,
       'imagePath': imagePath,
       'category': category,
+      'timeString': timeString,
+      'expenseCategory': expenseCategory,
     };
   }
 
@@ -38,6 +44,8 @@ class Activity {
       cost: (json['cost'] as num).toDouble(),
       imagePath: json['imagePath'],
       category: json['category'],
+      timeString: json['timeString'] ?? '09:00',
+      expenseCategory: json['expenseCategory'] ?? 'Activities',
     );
   }
 
@@ -48,6 +56,8 @@ class Activity {
     double? cost,
     String? imagePath,
     String? category,
+    String? timeString,
+    String? expenseCategory,
   }) {
     return Activity(
       id: this.id,
@@ -57,6 +67,8 @@ class Activity {
       cost: cost ?? this.cost,
       imagePath: imagePath ?? this.imagePath,
       category: category ?? this.category,
+      timeString: timeString ?? this.timeString,
+      expenseCategory: expenseCategory ?? this.expenseCategory,
     );
   }
 }
